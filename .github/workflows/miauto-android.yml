@@ -1,0 +1,44 @@
+name: MiAuto · compilar APK
+
+on:
+  push:
+    branches: [claude/miauto-android]
+    paths:
+      - "miauto/**"
+      - ".github/workflows/miauto-android.yml"
+  workflow_dispatch:
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: miauto
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Pruebas unitarias
+        run: ./gradlew testDebugUnitTest --stacktrace
+
+      - name: Compilar APK (debug)
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Publicar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MiAuto-debug-apk
+          path: miauto/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
