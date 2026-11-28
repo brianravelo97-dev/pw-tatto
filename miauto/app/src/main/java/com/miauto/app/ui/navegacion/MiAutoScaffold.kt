@@ -1,6 +1,22 @@
 package com.miauto.app.ui.navegacion
 
 import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.pm.PackageManager
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.core.content.ContextCompat
+import com.miauto.app.ui.componentes.DESPEDIDA
+import com.miauto.app.ui.componentes.PantallaLogo
+import com.miauto.app.ui.componentes.saludoSegunHora
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
@@ -43,6 +59,17 @@ import com.miauto.app.ui.musica.MusicaScreen
 import com.miauto.app.ui.telefono.TelefonoScreen
 import com.miauto.app.util.Permisos
 
+private enum class FaseApp { BIENVENIDA, APP, DESPEDIDA }
+
+private const val DURACION_BIENVENIDA_MS = 2_600L
+private const val DURACION_MAXIMA_DESPEDIDA_MS = 15_000L
+
+private tailrec fun Context.buscarActividad(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.buscarActividad()
+    else -> null
+}
+
 /** Estructura general: dock a la izquierda, sección elegida y, encima, el aviso de lectura y el panel de voz. */
 @Composable
 fun MiAutoScaffold() {
@@ -57,13 +84,39 @@ fun MiAutoScaffold() {
     val leyendo by c.lectorVoz.leyendo.collectAsStateWithLifecycle()
     val noVistos by c.mensajes.noVistos.collectAsStateWithLifecycle()
 
-    // Al abrir MiAuto por primera vez se pide el micrófono para el asistente «Waton».
-    val pedirMicrofono = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
-        if (concedido) VozService.iniciar(context)
+    // Bienvenida con logo y saludo; despedida con logo al salir.
+    var fase by rememberSaveable { mutableStateOf(FaseApp.BIENVENIDA) }
+    val saludo = remember { saludoSegunHora() }
+
+    // Al abrir MiAuto se piden el micrófono (Waton) y la ubicación (velocímetro) si faltan.
+    val pedirPermisos = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        if (Permisos.microfono(context)) VozService.iniciar(context)
     }
+
     LaunchedEffect(Unit) {
-        if (!Permisos.microfono(context)) pedirMicrofono.launch(Manifest.permission.RECORD_AUDIO)
+        if (fase == FaseApp.BIENVENIDA) {
+            c.lectorVoz.leer(saludo)
+            delay(DURACION_BIENVENIDA_MS)
+            fase = FaseApp.APP
+        }
+        val faltan = listOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.ACCESS_FINE_LOCATION)
+            .filter { ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED }
+        if (faltan.isNotEmpty()) pedirPermisos.launch(faltan.toTypedArray())
     }
+
+    // Despedida: se apaga el micrófono (para que no se escuche a sí mismo), habla y cierra.
+    LaunchedEffect(fase) {
+        if (fase != FaseApp.DESPEDIDA) return@LaunchedEffect
+        c.lectorVoz.detener()
+        VozService.detener(context)
+        val termino = CompletableDeferred<Unit>()
+        c.lectorVoz.leer(DESPEDIDA) { termino.complete(Unit) }
+        withTimeoutOrNull(DURACION_MAXIMA_DESPEDIDA_MS) { termino.await() }
+        delay(400)
+        context.buscarActividad()?.finishAndRemoveTask()
+    }
+
+    BackHandler(enabled = fase == FaseApp.APP) { fase = FaseApp.DESPEDIDA }
 
     CompositionLocalProvider(LocalAvisos provides avisos) {
         Scaffold(
@@ -83,7 +136,7 @@ fun MiAutoScaffold() {
                     Box(Modifier.weight(1f).fillMaxHeight().padding(16.dp)) {
                         when (destino) {
                             Destino.INICIO -> InicioScreen(onIr = { destino = it })
-                            Destino.APPS -> AppsScreen(onIr = { destino = it })
+                            Destino.APPS -> AppsScreen(onIr = { destino = it }, onSalir = { fase = FaseApp.DESPEDIDA })
                             Destino.MAPAS -> MapasScreen()
                             Destino.MUSICA -> MusicaScreen()
                             Destino.MENSAJES -> MensajesScreen()
@@ -98,6 +151,12 @@ fun MiAutoScaffold() {
                     modifier = Modifier.align(Alignment.TopCenter).padding(start = 96.dp),
                 )
                 PanelVoz(estado = asistente, onCerrar = { c.asistente.cancelar() }, modifier = Modifier.fillMaxSize())
+            }
+            AnimatedVisibility(visible = fase != FaseApp.APP, enter = fadeIn(), exit = fadeOut(tween(500))) {
+                PantallaLogo(
+                    texto = if (fase == FaseApp.DESPEDIDA) DESPEDIDA else saludo,
+                    despedida = fase == FaseApp.DESPEDIDA,
+                )
             }
         }
     }

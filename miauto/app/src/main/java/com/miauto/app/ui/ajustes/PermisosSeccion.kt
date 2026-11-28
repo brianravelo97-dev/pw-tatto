@@ -43,6 +43,7 @@ fun PermisosSeccion() {
     val llamadas = rememberPermiso(Permisos::llamadas)
     val microfono = rememberPermiso(Permisos::microfono)
     val contactos = rememberPermiso(Permisos::contactos)
+    val ubicacion = rememberPermiso(Permisos::ubicacion)
 
     // Si un permiso ya se pidió y se rechazó, Android no vuelve a preguntar: se abre la ficha de la app.
     var pedidos by rememberSaveable { mutableStateOf(setOf<String>()) }
@@ -83,6 +84,13 @@ fun PermisosSeccion() {
             explicacion = "Para que «Waton, llama a Mamá» encuentre el número en tu agenda. Solo se lee el nombre y el número.",
             concedido = contactos,
             onActivar = { pedir(android.Manifest.permission.READ_CONTACTS) },
+        )
+        HorizontalDivider()
+        FilaPermiso(
+            titulo = "Ubicación precisa (GPS)",
+            explicacion = "Para mostrar la velocidad del auto en km/h en la barra lateral. La ubicación no se guarda ni se envía a ningún lado.",
+            concedido = ubicacion,
+            onActivar = { pedir(android.Manifest.permission.ACCESS_FINE_LOCATION) },
         )
         HorizontalDivider()
         FilaPermiso(

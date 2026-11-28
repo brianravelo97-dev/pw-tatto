@@ -71,6 +71,10 @@ import com.miauto.app.util.Bateria
 import com.miauto.app.util.Bluetooth
 import com.miauto.app.util.EstadoBateria
 import com.miauto.app.util.EstadoBluetooth
+import com.miauto.app.util.Permisos
+import com.miauto.app.util.Velocidad
+import com.miauto.app.ui.componentes.rememberPermiso
+import androidx.compose.ui.text.font.FontWeight
 import kotlinx.coroutines.delay
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -102,7 +106,8 @@ fun Dock(
     ) {
         Reloj()
         EstadoTelefono()
-        Spacer(Modifier.height(6.dp))
+        Velocimetro()
+        Spacer(Modifier.height(4.dp))
         Column(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -175,6 +180,30 @@ private fun EstadoTelefono() {
         }
     }
 }
+
+/** Velocidad actual según el GPS. Muestra «--» si no hay permiso de ubicación o GPS. */
+@Composable
+private fun Velocimetro() {
+    val context = LocalContext.current
+    val permiso = rememberPermiso(Permisos::ubicacion)
+    val kmh by remember(permiso) { Velocidad.kmh(context) }.collectAsStateWithLifecycle(null)
+    Column(
+        Modifier.padding(top = 6.dp).clip(RoundedCornerShape(12.dp)).background(Superficie2).padding(horizontal = 10.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            kmh?.toString() ?: "--",
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            color = if ((kmh ?: 0) > LIMITE_AVISO_KMH) Rojo else MaterialTheme.colorScheme.onSurface,
+            lineHeight = 26.sp,
+        )
+        Text("km/h", fontSize = 11.sp, color = Texto2, lineHeight = 12.sp)
+    }
+}
+
+/** Sobre esta velocidad el número se pone rojo (velocidad máxima en autopistas de Chile). */
+private const val LIMITE_AVISO_KMH = 120
 
 @Composable
 private fun TileDock(e: ElementoDock, seleccionado: Boolean, contador: Int, onClick: () -> Unit, modifier: Modifier) {

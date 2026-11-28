@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,6 +17,7 @@ import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material.icons.rounded.PlayCircleFilled
+import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,6 +45,7 @@ private data class Acceso(val nombre: String, val icono: ImageVector, val color:
 private sealed interface Accion {
     data class Ir(val destino: Destino) : Accion
     data class Abrir(val paquete: String) : Accion
+    data object Salir : Accion
 }
 
 private val Accesos = listOf(
@@ -54,18 +57,19 @@ private val Accesos = listOf(
     Acceso("YouTube Music", Icons.Rounded.PlayCircleFilled, Color(0xFFFF3D3D), Accion.Abrir(AppsExternas.YOUTUBE_MUSIC)),
     Acceso("Waze", Icons.Rounded.Explore, Celeste, Accion.Abrir(Navegador.WAZE.paquete)),
     Acceso("Ajustes", Icons.Rounded.Settings, Superficie3, Accion.Ir(Destino.AJUSTES)),
+    Acceso("Salir", Icons.Rounded.PowerSettingsNew, Color(0xFF8E3B3B), Accion.Salir),
 )
 
 /** Cuadrícula de apps (se abre tocando Inicio dos veces). */
 @Composable
-fun AppsScreen(onIr: (Destino) -> Unit) {
+fun AppsScreen(onIr: (Destino) -> Unit, onSalir: () -> Unit) {
     val context = LocalContext.current
     val avisos = LocalAvisos.current
     Column(
         Modifier.fillMaxSize().padding(horizontal = 24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
     ) {
-        Accesos.chunked(4).forEach { fila ->
+        Accesos.chunked(COLUMNAS).forEach { fila ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 fila.forEach { a ->
                     Column(
@@ -76,17 +80,22 @@ fun AppsScreen(onIr: (Destino) -> Unit) {
                                     is Accion.Ir -> onIr(accion.destino)
                                     is Accion.Abrir ->
                                         avisos.resultado(context, AppsExternas.abrirApp(context, accion.paquete), a.nombre, accion.paquete)
+                                    Accion.Salir -> onSalir()
                                 }
                             }
                             .padding(vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Box { IconoApp(a.icono, a.color, tamano = 84.dp) }
+                        Box { IconoApp(a.icono, a.color, tamano = 76.dp) }
                         Text(a.nombre, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
                     }
                 }
+                // Completa la última fila para que los íconos queden alineados.
+                repeat(COLUMNAS - fila.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
 }
+
+private const val COLUMNAS = 5
