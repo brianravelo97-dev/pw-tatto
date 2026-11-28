@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>MiAuto · maqueta</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0" rel="stylesheet">
+<style>
+:root{--fondo:#0B0D11;--sup:#15181E;--alta:#1F232B;--borde:#2B303A;--acento:#5CC8FF;--sobreAc:#002233;--acCont:#0D3A52;--sobreAcCont:#CDEBFF;--t1:#F2F4F7;--t2:#9AA3AF;--exito:#4ADE80;--adv:#FFC857;--wa:#25D366;--tg:#2AABEE;--sms:#FFB74D}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;font-family:Roboto,sans-serif;color:var(--t1)}
+.tel{width:915px;height:412px;background:var(--fondo);display:flex;overflow:hidden}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;display:inline-block;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+.lat{width:120px;background:var(--sup);padding:16px 12px;display:flex;flex-direction:column;gap:8px}
+.it{flex:1;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--t2);font-size:14px;font-weight:500;gap:2px}
+.it .ms{font-size:28px}.it.sel{background:var(--acCont);color:var(--acento)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.barra{height:72px;padding:0 28px;display:flex;align-items:center}
+.barra h1{font-size:28px;font-weight:700}.esp{flex:1}
+.barra .ms{font-size:28px;color:var(--t2)}.bt{color:var(--acento)!important}
+.lbl{font-size:16px;font-weight:600;color:var(--t2);margin:0 24px 0 6px}
+.pct{font-size:19px;font-weight:600;margin:0 28px 0 4px}.hora{font-size:34px;font-weight:700}
+.cont{flex:1;padding:0 28px 24px;min-height:0;display:flex;flex-direction:column;gap:16px}
+.row{display:flex;gap:20px}.col{display:flex;flex-direction:column}
+.card{background:var(--sup);border-radius:32px}
+.cara{border-radius:28px;aspect-ratio:1;background:linear-gradient(135deg,#ff7a59 0%,#c2185b 45%,#3b1f6e 100%);position:relative;overflow:hidden;flex:none}
+.cara::after{content:"";position:absolute;inset:22%;border-radius:50%;border:10px solid rgba(255,255,255,.18)}
+.ac{color:var(--acento);font-size:16px;font-weight:600}
+.h-l{font-size:34px;font-weight:700;line-height:40px}.h-m{font-size:28px;font-weight:700;line-height:34px}
+.t-l{font-size:22px;font-weight:600;line-height:28px}.t-m{font-size:19px;font-weight:600}
+.b-l{font-size:19px;line-height:26px}.b-m{font-size:16px;line-height:22px}.sec{color:var(--t2)}
+.btn-r{border-radius:50%;display:grid;place-items:center;flex:none}
+.prim{background:var(--acento);color:var(--sobreAc)}.ton{background:var(--acCont);color:var(--sobreAcCont)}
+.bg{min-height:88px;border-radius:28px;background:var(--alta);display:flex;align-items:center;padding:16px 24px;gap:18px}
+.bg.comp{padding:16px;gap:10px;min-width:0}
+.bg.dest{background:var(--acCont);color:var(--sobreAcCont)}.bg .ms{font-size:36px}
+.bg .sub{font-size:16px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg{background:var(--sup);border-radius:24px;padding:20px;display:flex;align-items:center;gap:18px}
+.av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:600;flex:none}
+.chip{height:48px;border:1px solid var(--borde);border-radius:8px;padding:0 16px;display:flex;align-items:center;font-size:16px;font-weight:600;gap:8px}
+.chip.on{background:var(--acCont);border-color:var(--acCont);color:var(--sobreAcCont)}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--acento);position:relative;flex:none}
+.sw::after{content:"";position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--sobreAc)}
+.boton{background:var(--acento);color:var(--sobreAc);border-radius:26px;height:52px;padding:0 24px;display:flex;align-items:center;font-size:16px;font-weight:600}
+.sur{background:var(--alta);border-radius:24px}
+.campo{border:1px solid #6b7280;border-radius:4px;height:56px;padding:0 16px;display:flex;align-items:center;font-size:16px;position:relative}
+.campo span{position:absolute;top:-9px;left:12px;background:var(--sup);padding:0 4px;font-size:12px;color:var(--t2)}
+</style></head><body>
+<div class="tel" id="tel"></div>
+<script>
+const I=(n,s='',st='')=>`<span class="ms ${s}" style="${st}">${n}</span>`;
+const nav=[['home','Inicio'],['map','Mapas'],['music_note','Música'],['sms','Mensajes'],['call','Teléfono']];
+function marco(sel,titulo,cont){
+  const items=nav.map(([i,t])=>`<div class="it ${t===sel?'sel':''}">${I(i)}${t}</div>`).join('');
+  return `<div class="lat">${items}<div style="height:8px"></div><div class="it ${sel==='Ajustes'?'sel':''}">${I('settings')}Ajustes</div></div>
+  <div class="main"><div class="barra"><h1>${titulo}</h1><div class="esp"></div>${I('bluetooth_connected','bt')}<span class="lbl">Radio del auto</span>${I('battery_std')}<span class="pct">82%</span><span class="hora">18:42</span></div>
+  <div class="cont">${cont}</div></div>`;
+}
+const msgs=[
+ ['W','var(--wa)','Ana','','WhatsApp','18:41','¿A qué hora llegas? Te espero para comer 🙂'],
+ ['W','var(--wa)','Juan','Familia','WhatsApp','18:35','Ya estamos todos en la casa'],
+ ['T','var(--tg)','Pedro','','Telegram','18:20','Mañana nos juntamos a las 9 en la oficina'],
+ ['S','var(--sms)','Taller Mecánico','','SMS','17:58','Su vehículo está listo para retiro.'],
+];
+const tarjeta=(m,l=2)=>`<div class="msg"><div class="av" style="background:color-mix(in srgb,${m[1]} 18%,transparent);color:${m[1]}">${m[0]}</div>
+ <div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:12px"><div class="t-l ell">${m[2]}${m[3]?' · '+m[3]:''}</div><div class="sec" style="font-size:14px;font-weight:500;white-space:nowrap">${m[4]} · ${m[5]}</div></div>
+ <div class="b-l" style="display:-webkit-box;-webkit-line-clamp:${l};-webkit-box-orient:vertical;overflow:hidden">${m[6]}</div></div>${I('record_voice_over','','font-size:28px;color:var(--acento)')}</div>`;
+const pantallas={
+inicio:()=>marco('Inicio','Inicio',`<div class="row" style="flex:1;min-height:0">
+  <div class="card" style="flex:1;padding:20px;display:flex;flex-direction:column;min-width:0"><div style="display:flex;align-items:center;gap:20px"><div class="cara" style="width:120px;height:120px"></div>
+   <div style="min-width:0"><div class="ac">Spotify</div><div class="h-m">Ruta 68</div><div class="b-l sec ell">Los Viajeros</div></div></div><div style="flex:1"></div>
+   <div style="display:flex;gap:14px"><div class="btn-r prim" style="width:80px;height:80px">${I('pause','','font-size:44px')}</div><div class="btn-r ton" style="width:80px;height:80px">${I('skip_next','','font-size:44px')}</div></div></div>
+  <div class="col" style="flex:1;gap:16px;min-width:0"><div style="flex:1;display:flex;align-items:center">${tarjeta(msgs[0],3)}</div>
+   <div class="row" style="gap:16px"><div class="bg dest comp" style="flex:1">${I('home')}<div class="t-l">Casa</div></div><div class="bg dest comp" style="flex:1">${I('work')}<div class="t-l">Trabajo</div></div></div></div></div>`),
+musica:()=>marco('Música','Música',`<div class="row" style="flex:1;gap:32px;align-items:center;min-height:0"><div class="cara" style="height:100%"></div>
+  <div style="flex:1;min-width:0"><div class="ac">Spotify</div><div class="h-l">Ruta 68</div><div class="t-l sec">Los Viajeros</div>
+  <div style="display:flex;gap:20px;align-items:center;margin-top:20px"><div class="btn-r ton" style="width:80px;height:80px">${I('skip_previous','','font-size:44px')}</div><div class="btn-r prim" style="width:100px;height:100px">${I('pause','','font-size:56px')}</div><div class="btn-r ton" style="width:80px;height:80px">${I('skip_next','','font-size:44px')}</div></div>
+  <div style="display:flex;gap:12px;margin-top:20px"><div class="chip">Spotify</div><div class="chip">YouTube Music</div><div class="chip">YouTube</div></div></div></div>`),
+mensajes:()=>marco('Mensajes','Mensajes',`<div class="sur" style="display:flex;align-items:center;padding:12px 24px;gap:16px">${I('record_voice_over','','font-size:32px')}<div style="flex:1"><div class="t-l">Leer mensajes en voz alta</div><div class="b-m sec">Activado para WhatsApp, Telegram, SMS</div></div><div class="sw" style="transform:scale(1.3);margin-right:8px"></div><div class="btn-r ton" style="width:56px;height:56px;margin-left:16px">${I('delete_sweep','','font-size:24px')}</div></div>
+  <div class="col" style="gap:12px;overflow:hidden">${msgs.map(m=>tarjeta(m)).join('')}</div>`),
+mapas:()=>marco('Mapas','Mapas',`<div class="row" style="gap:24px"><div class="col" style="flex:1;gap:16px"><div class="t-l sec">Abrir navegador</div>
+  <div class="bg">${I('map')}<div><div class="t-l">Google Maps</div><div class="sub">Abrir la app</div></div></div><div class="bg">${I('navigation')}<div><div class="t-l">Waze</div><div class="sub">Abrir la app</div></div></div></div>
+  <div class="col" style="flex:1;gap:16px;min-width:0"><div class="t-l sec">Ir directo</div>
+  <div class="bg dest">${I('home')}<div style="min-width:0"><div class="t-l">Casa</div><div class="sub">Av. Providencia 1234, Santiago</div></div></div>
+  <div class="bg dest">${I('work')}<div style="min-width:0"><div class="t-l">Trabajo</div><div class="sub">Sin configurar</div></div></div>
+  <div class="b-m sec">Se abrirá con Google Maps. Puedes cambiarlo en Ajustes.</div></div></div>`),
+telefono:()=>marco('Teléfono','Teléfono',`<div class="row" style="flex:1;gap:24px;min-height:0"><div style="flex:1;background:var(--acCont);color:var(--sobreAcCont);border-radius:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px">${I('dialpad','','font-size:80px')}<div class="h-m">Abrir marcador</div></div>
+  <div class="col" style="flex:1.3;gap:14px"><div class="t-l sec">Favoritos</div>
+  <div class="bg dest" style="min-height:76px">${I('call')}<div><div class="t-l">Mamá</div><div class="sub">+56 9 1234 5678</div></div></div>
+  <div class="bg dest" style="min-height:76px">${I('call')}<div><div class="t-l">Casa</div><div class="sub">+56 2 2345 6789</div></div></div>
+  <div class="bg" style="min-height:76px">${I('person_add')}<div><div class="t-l">Favorito 3</div><div class="sub">Configúralo en Ajustes</div></div></div></div></div>`),
+ajustes:()=>marco('Ajustes','Ajustes',`<div class="card" style="border-radius:28px;padding:24px;overflow:hidden;flex:1"><div class="h-m" style="color:var(--acento);margin-bottom:6px">Permisos</div>
+  ${[['Acceso a notificaciones','Necesario para leer tus mensajes en voz alta y para ver y controlar la música (Spotify, YouTube Music…).',true],
+     ['Bluetooth (dispositivos cercanos)','Para ver la lista de dispositivos emparejados, mostrar a qué estás conectado y detectar cuando subes al auto.',true],
+     ['Mostrar sobre otras apps','Permite que MiAuto se abra sola cuando el teléfono se conecta al Bluetooth del auto.',false]].map(([t,d,ok],i)=>`
+   <div style="display:flex;align-items:center;gap:20px;padding:14px 0;${i?'border-top:1px solid var(--borde)':''}"><div style="flex:1"><div class="t-m">${t}</div><div class="b-m sec">${d}</div></div>
+   ${ok?`<div style="display:flex;align-items:center;gap:8px;color:var(--exito);font-weight:600">${I('check_circle','','font-size:28px')}Activado</div>`:`<div class="boton">Activar</div>`}</div>`).join('')}</div>`),
+inicio_sin_permisos:()=>marco('Inicio','Inicio',`<div class="sur" style="border-radius:28px;padding:24px;display:flex;align-items:center;gap:20px">${I('lock','','font-size:40px;color:var(--adv)')}<div style="flex:1"><div class="t-l">Termina de configurar MiAuto</div><div class="b-m sec">Activa el acceso a notificaciones para ver la música y escuchar tus mensajes.</div></div><div class="boton" style="height:56px;border-radius:28px">Ir a Ajustes</div></div>
+ <div class="row" style="flex:1;min-height:0"><div class="card" style="flex:1;padding:20px;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:20px"><div style="width:120px;height:120px;border-radius:28px;background:var(--alta);display:grid;place-items:center;flex:none">${I('music_note','','font-size:64px;color:var(--t2)')}</div><div><div class="ac">Ahora suena</div><div class="h-m">Nada sonando</div><div class="b-l sec">Toca para ir a Música</div></div></div></div>
+ <div class="col" style="flex:1;gap:16px"><div class="card" style="flex:1;border-radius:24px;display:grid;place-items:center"><div class="t-l sec">Sin mensajes nuevos</div></div><div class="row" style="gap:16px"><div class="bg dest comp" style="flex:1">${I('home')}<div class="t-l">Casa</div></div><div class="bg dest comp" style="flex:1">${I('work')}<div class="t-l">Trabajo</div></div></div></div></div>`),
+};
+const s=(location.hash||'#inicio').slice(1);document.getElementById('tel').innerHTML=pantallas[s]();
+</script></body></html>

@@ -1,0 +1,70 @@
+package com.miauto.app.util
+
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import com.miauto.app.data.modelo.Navegador
+
+enum class ResultadoApertura { OK, NO_INSTALADA, ERROR }
+
+/** Abre otras apps (mapas, música, marcador) y detecta si están instaladas. */
+object AppsExternas {
+
+    const val SPOTIFY = "com.spotify.music"
+    const val YOUTUBE_MUSIC = "com.google.android.apps.youtube.music"
+    const val YOUTUBE = "com.google.android.youtube"
+
+    fun instalada(context: Context, paquete: String): Boolean = try {
+        context.packageManager.getPackageInfo(paquete, 0)
+        true
+    } catch (e: PackageManager.NameNotFoundException) {
+        false
+    }
+
+    fun abrirApp(context: Context, paquete: String): ResultadoApertura {
+        val intent = context.packageManager.getLaunchIntentForPackage(paquete) ?: return ResultadoApertura.NO_INSTALADA
+        return lanzar(context, intent)
+    }
+
+    /** Abre la navegación directa hacia una dirección. */
+    fun navegar(context: Context, navegador: Navegador, direccion: String): ResultadoApertura {
+        if (!instalada(context, navegador.paquete)) return ResultadoApertura.NO_INSTALADA
+        val destino = Uri.encode(direccion)
+        val uri = when (navegador) {
+            Navegador.GOOGLE_MAPS -> Uri.parse("google.navigation:q=$destino")
+            Navegador.WAZE -> Uri.parse("https://waze.com/ul?q=$destino&navigate=yes")
+        }
+        return lanzar(context, Intent(Intent.ACTION_VIEW, uri).setPackage(navegador.paquete))
+    }
+
+    fun abrirPlayStore(context: Context, paquete: String) {
+        val tienda = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$paquete"))
+        if (lanzar(context, tienda) != ResultadoApertura.OK) {
+            lanzar(context, Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$paquete")))
+        }
+    }
+
+    fun abrirMarcador(context: Context, numero: String? = null): ResultadoApertura {
+        val uri = if (numero.isNullOrBlank()) Uri.parse("tel:") else Uri.fromParts("tel", numero, null)
+        return lanzar(context, Intent(Intent.ACTION_DIAL, uri))
+    }
+
+    /** Llama directo si hay permiso; si no, abre el marcador con el número listo. */
+    fun llamar(context: Context, numero: String): ResultadoApertura =
+        if (Permisos.llamadas(context)) {
+            lanzar(context, Intent(Intent.ACTION_CALL, Uri.fromParts("tel", numero, null)))
+        } else {
+            abrirMarcador(context, numero)
+        }
+
+    private fun lanzar(context: Context, intent: Intent): ResultadoApertura = try {
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        ResultadoApertura.OK
+    } catch (e: ActivityNotFoundException) {
+        ResultadoApertura.NO_INSTALADA
+    } catch (e: SecurityException) {
+        ResultadoApertura.ERROR
+    }
+}

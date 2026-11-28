@@ -1,0 +1,224 @@
+package com.miauto.app.ui.ajustes
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.miauto.app.data.modelo.AppMensajeria
+import com.miauto.app.data.modelo.Favorito
+import com.miauto.app.data.modelo.Navegador
+import com.miauto.app.services.EstadoVoz
+import com.miauto.app.ui.componentes.LocalAvisos
+import com.miauto.app.ui.componentes.contenedor
+import com.miauto.app.ui.componentes.rememberPermiso
+import com.miauto.app.util.Permisos
+
+@Composable
+fun AjustesScreen() {
+    val c = contenedor()
+    val context = LocalContext.current
+    val vm: AjustesViewModel = viewModel { AjustesViewModel(context.applicationContext, c.preferencias, c.lectorVoz) }
+    val prefs by vm.preferencias.collectAsStateWithLifecycle()
+    val voz by vm.estadoVoz.collectAsStateWithLifecycle()
+    val dispositivos by vm.dispositivos.collectAsStateWithLifecycle()
+    val permisoBluetooth = rememberPermiso(Permisos::bluetooth)
+    val avisos = LocalAvisos.current
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
+        Seccion("Permisos") { PermisosSeccion() }
+
+        Seccion("Lectura de mensajes") {
+            FilaInterruptor("Leer mensajes en voz alta", prefs.lecturaActiva, vm::cambiarLectura)
+            Text("Apps que se leen", style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                AppMensajeria.entries.forEach { app ->
+                    val elegida = app in prefs.appsLeidas
+                    FilterChip(
+                        selected = elegida,
+                        onClick = { vm.alternarApp(app, !elegida) },
+                        label = { Text(app.nombre, style = MaterialTheme.typography.labelLarge) },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                FilledTonalButton(onClick = vm::probarVoz, enabled = voz == EstadoVoz.LISTA) { Text("Probar voz") }
+                Spacer(Modifier.width(16.dp))
+                Text(
+                    when (voz) {
+                        EstadoVoz.INICIANDO -> "Preparando la voz…"
+                        EstadoVoz.LISTA -> "Voz en español lista."
+                        EstadoVoz.SIN_IDIOMA -> "Falta la voz en español: Ajustes del teléfono > Texto a voz > instalar datos de voz."
+                        EstadoVoz.ERROR -> "El motor de voz no está disponible en este teléfono."
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        Seccion("Mapas") {
+            Text("Navegador para Casa y Trabajo", style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Navegador.entries.forEach { nav ->
+                    FilterChip(
+                        selected = prefs.navegador == nav,
+                        onClick = { vm.cambiarNavegador(nav) },
+                        label = { Text(nav.nombre, style = MaterialTheme.typography.labelLarge) },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    )
+                }
+            }
+            var casa by rememberSaveable(prefs.direccionCasa) { mutableStateOf(prefs.direccionCasa) }
+            var trabajo by rememberSaveable(prefs.direccionTrabajo) { mutableStateOf(prefs.direccionTrabajo) }
+            OutlinedTextField(
+                value = casa,
+                onValueChange = { casa = it },
+                label = { Text("Dirección de Casa") },
+                placeholder = { Text("Ej: Av. Providencia 1234, Santiago") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = trabajo,
+                onValueChange = { trabajo = it },
+                label = { Text("Dirección del Trabajo") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Button(onClick = {
+                vm.guardarDirecciones(casa, trabajo)
+                avisos.mostrar("Direcciones guardadas")
+            }) { Text("Guardar direcciones") }
+        }
+
+        Seccion("Bluetooth del auto") {
+            Text(
+                "Auto elegido: " + (prefs.autoNombre ?: "ninguno"),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            if (!permisoBluetooth) {
+                Text(
+                    "Activa el permiso de Bluetooth (arriba, en Permisos) para ver tus dispositivos emparejados.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                OutlinedButton(onClick = vm::cargarDispositivos) {
+                    Text(if (dispositivos.isEmpty()) "Mostrar dispositivos emparejados" else "Actualizar lista")
+                }
+                dispositivos.forEach { d ->
+                    val elegido = d.direccion == prefs.autoDireccion
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .selectable(selected = elegido, role = Role.RadioButton) { vm.elegirAuto(if (elegido) null else d) },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = elegido, onClick = null)
+                        Spacer(Modifier.width(12.dp))
+                        Text(d.nombre, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+            FilaInterruptor(
+                "Abrir MiAuto al conectarse al auto",
+                prefs.abrirAlConectar,
+                vm::cambiarAbrirAlConectar,
+            )
+        }
+
+        Seccion("Teléfono: favoritos") {
+            val campos = remember(prefs.favoritos) {
+                prefs.favoritos.map { mutableStateOf(it.nombre) to mutableStateOf(it.numero) }
+            }
+            campos.forEachIndexed { i, (nombre, numero) ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value = nombre.value,
+                        onValueChange = { nombre.value = it },
+                        label = { Text("Nombre ${i + 1}") },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                    OutlinedTextField(
+                        value = numero.value,
+                        onValueChange = { numero.value = it },
+                        label = { Text("Número ${i + 1}") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            Button(onClick = {
+                vm.guardarFavoritos(campos.map { (n, t) -> Favorito(n.value, t.value) })
+                avisos.mostrar("Favoritos guardados")
+            }) { Text("Guardar favoritos") }
+        }
+
+        Text(
+            "MiAuto 1.0 · uso personal",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 8.dp),
+        )
+    }
+}
+
+@Composable
+private fun Seccion(titulo: String, contenido: @Composable ColumnScope.() -> Unit) {
+    Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text(titulo, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+            contenido()
+        }
+    }
+}
+
+@Composable
+private fun FilaInterruptor(texto: String, activo: Boolean, onCambio: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(texto, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Switch(checked = activo, onCheckedChange = onCambio)
+    }
+}
