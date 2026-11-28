@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>MiAuto v2 · maqueta</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0" rel="stylesheet">
+<style>
+:root{
+ --fondo:#111214;--dock:#0A0A0B;--s1:#1B1C1F;--s2:#25272B;--s3:#2F3237;
+ --t1:#F5F5F7;--t2:#A3A6AD;--t3:#6E727A;
+ --ac:#FF8A3D;--acS:#2A1A10;            /* naranja MiAuto */
+ --verde:#34C77B;--azul:#3D8BFF;--morado:#7B68EE;--rojo:#FF5A5F;--amar:#F5B83D;
+ --wa:#25D366;--teams:#6264A7;--mail:#EA4335;--sms:#3D8BFF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;font-family:Roboto,system-ui,sans-serif;color:var(--t1);-webkit-font-smoothing:antialiased}
+.tel{width:915px;height:412px;background:var(--fondo);display:flex;overflow:hidden;position:relative}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;display:inline-block;font-feature-settings:'liga'}
+/* Dock lateral */
+.dock{width:96px;background:var(--dock);display:flex;flex-direction:column;align-items:center;padding:14px 0 14px;gap:10px}
+.hora{font-size:22px;font-weight:600;letter-spacing:.2px}
+.est{display:flex;gap:6px;color:var(--t2);font-size:13px;font-weight:500;align-items:center;margin-bottom:4px}
+.est .ms{font-size:16px}
+.tile{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;position:relative}
+.tile .ms{font-size:30px;color:#fff}
+.tile.sel::before{content:"";position:absolute;left:-14px;top:14px;width:4px;height:28px;border-radius:2px;background:var(--ac)}
+.badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--rojo);font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid var(--dock)}
+.mic{width:60px;height:60px;border-radius:50%;background:var(--ac);display:grid;place-items:center;margin-top:auto}
+.mic .ms{font-size:32px;color:#1a0d04}
+/* Área */
+.area{flex:1;padding:16px;display:flex;gap:16px;min-width:0}
+.card{background:var(--s1);border-radius:22px;padding:18px;min-width:0}
+.tit{font-size:15px;font-weight:600;color:var(--t2);display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.tit .ms{font-size:20px}
+.row{display:flex;gap:12px}.col{display:flex;flex-direction:column}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art{border-radius:14px;background:linear-gradient(140deg,#F7B267 0%,#F25C54 55%,#6A2C70 100%);flex:none;position:relative;overflow:hidden}
+.art::after{content:"";position:absolute;width:55%;height:55%;left:22%;top:22%;border-radius:50%;border:8px solid rgba(255,255,255,.22)}
+.ctl{border-radius:50%;display:grid;place-items:center;flex:none}
+.ctl.p{background:var(--t1);color:#111}.ctl.s{background:var(--s2);color:var(--t1)}
+.prog{height:4px;border-radius:2px;background:var(--s3);overflow:hidden}.prog i{display:block;height:100%;width:38%;background:var(--ac)}
+.dest{background:var(--s2);border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:14px}
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.ico .ms{font-size:26px;color:#fff}
+.peq{font-size:14px;color:var(--t2)}
+.btn{height:48px;border-radius:24px;background:var(--s2);display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;padding:0 18px}
+.btn.ac{background:var(--ac);color:#1a0d04}
+.av{border-radius:50%;display:grid;place-items:center;font-weight:600;flex:none;color:#fff}
+.mini{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;border:2px solid var(--s1)}
+.mini .ms{font-size:13px;color:#fff}
+.tabs{display:flex;gap:8px;background:var(--s1);padding:6px;border-radius:18px}
+.tab{flex:1;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;color:var(--t2)}
+.tab.on{background:var(--s3);color:var(--t1)}
+.cnt{min-width:22px;height:22px;border-radius:11px;font-size:13px;font-weight:700;display:grid;place-items:center;padding:0 6px;color:#fff}
+.it{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:16px}
+.it+.it{border-top:1px solid #23252a}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ac);flex:none}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 18px;align-content:center;width:100%;padding:0 30px}
+.app{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:15px;font-weight:500}
+.app .tile{width:84px;height:84px;border-radius:24px}.app .tile .ms{font-size:44px}
+.velo{position:absolute;inset:0;background:rgba(8,8,9,.72)}
+.panel{position:absolute;left:112px;right:16px;bottom:16px;background:var(--s1);border-radius:26px;padding:20px 24px;display:flex;align-items:center;gap:22px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.onda{display:flex;gap:5px;align-items:center;height:56px}
+.onda i{width:7px;border-radius:4px;background:var(--ac)}
+.sug{height:40px;border-radius:20px;border:1px solid var(--s3);padding:0 14px;display:flex;align-items:center;font-size:15px;color:var(--t2)}
+.aviso{position:absolute;left:112px;right:16px;top:12px;background:#22252A;border-radius:22px;padding:14px 18px;display:flex;align-items:center;gap:16px;box-shadow:0 16px 40px rgba(0,0,0,.55);border:1px solid #30333a}
+</style></head><body><div class="tel" id="tel"></div>
+<script>
+const I=(n,st='')=>`<span class="ms" style="${st}">${n}</span>`;
+function dock(sel,badge=6){
+ const apps=[['apps','var(--s3)','inicio'],['navigation','var(--verde)','mapas'],['music_note','var(--ac)','musica'],['chat_bubble','var(--azul)','mensajes'],['call','var(--verde)','telefono']];
+ return `<div class="dock"><div class="hora">18:42</div><div class="est">${I('bluetooth')}${I('battery_5_bar')}82%</div>
+ ${apps.map(([i,c,k])=>`<div class="tile ${sel===k?'sel':''}" style="background:${c}">${I(i)}${k==='mensajes'&&badge?`<span class="badge">${badge}</span>`:''}</div>`).join('')}
+ <div class="mic">${I('mic')}</div></div>`;
+}
+const av=(t,c,s=48,mini)=>`<div class="av" style="width:${s}px;height:${s}px;background:${c};font-size:${s*.4}px;position:relative">${t}${mini?`<span class="mini" style="background:${mini[0]}">${I(mini[1])}</span>`:''}</div>`;
+const WA=['var(--wa)','chat'],TM=['var(--teams)','groups'],ML=['var(--mail)','mail'],SM=['var(--sms)','sms'];
+const reproductor=(grande)=>`<div class="card col" style="flex:1">
+  <div class="tit">${I('graphic_eq','color:var(--ac)')}Spotify</div>
+  <div class="row" style="align-items:center;gap:14px"><div class="art" style="width:${grande?96:72}px;height:${grande?96:72}px"></div>
+   <div style="min-width:0"><div class="ell" style="font-size:${grande?24:21}px;font-weight:600">Ruta 68</div><div class="ell peq" style="font-size:16px">Los Viajeros</div></div></div>
+  <div class="prog" style="margin:14px 0 4px"><i></i></div><div class="row peq" style="justify-content:space-between;font-size:12px"><span>1:24</span><span>3:41</span></div>
+  <div class="row" style="justify-content:center;gap:18px;margin-top:auto;align-items:center">
+   <div class="ctl s" style="width:52px;height:52px">${I('skip_previous','font-size:30px')}</div><div class="ctl p" style="width:64px;height:64px">${I('pause','font-size:38px')}</div><div class="ctl s" style="width:52px;height:52px">${I('skip_next','font-size:30px')}</div></div></div>`;
+const P={
+inicio:()=>dock('inicio')+`<div class="area">
+ <div class="card col" style="flex:1.15;gap:10px">
+  <div class="tit" style="margin-bottom:2px">${I('near_me','color:var(--verde)')}¿A dónde vamos?</div>
+  <div class="dest"><div class="ico" style="background:var(--verde)">${I('home')}</div><div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:600">Casa</div><div class="peq ell">Av. Providencia 1234, Santiago</div></div>${I('chevron_right','color:var(--t3);font-size:28px')}</div>
+  <div class="dest"><div class="ico" style="background:var(--azul)">${I('work')}</div><div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:600">Trabajo</div><div class="peq ell">Isidora Goyenechea 3000, Las Condes</div></div>${I('chevron_right','color:var(--t3);font-size:28px')}</div>
+  <div class="peq" style="display:flex;align-items:center;gap:8px;padding:6px 4px">${I('mic','font-size:20px;color:var(--ac)')}Di «Hola Auto, llévame a casa»</div>
+  <div class="row" style="margin-top:auto"><div class="btn" style="flex:1">${I('map','font-size:22px;color:var(--verde)')}Google Maps</div><div class="btn" style="flex:1">${I('navigation','font-size:22px;color:#33CCFF')}Waze</div></div>
+ </div>
+ <div class="col" style="flex:1;gap:16px;min-width:0">${reproductor(false)}
+  <div class="card" style="padding:14px 16px"><div class="row" style="align-items:center;gap:14px">${av('A','#E07A5F',44,WA)}<div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><b style="font-size:17px;font-weight:600">Ana</b><span class="peq" style="font-size:13px">18:41</span></div><div class="ell peq" style="font-size:15px;color:var(--t1)">¿A qué hora llegas? Te espero…</div></div></div></div>
+ </div></div>`,
+apps:()=>dock('inicio')+`<div class="area"><div class="grid">
+ ${[['navigation','var(--verde)','Mapas'],['music_note','var(--ac)','Música'],['chat_bubble','var(--azul)','Mensajes'],['call','var(--verde)','Teléfono'],
+    ['graphic_eq','#1DB954','Spotify'],['play_circle','#FF3D3D','YouTube Music'],['assistant_navigation','#33CCFF','Waze'],['settings','var(--s3)','Ajustes']]
+   .map(([i,c,t])=>`<div class="app"><div class="tile" style="background:${c}">${I(i)}</div>${t}</div>`).join('')}</div></div>`,
+musica:()=>dock('musica')+`<div class="area" style="align-items:center;gap:28px;padding:20px 28px">
+ <div class="art" style="height:100%;aspect-ratio:1;border-radius:22px"></div>
+ <div class="col" style="flex:1;min-width:0;height:100%;justify-content:center">
+  <div class="tit" style="margin-bottom:6px">${I('graphic_eq','color:var(--ac)')}Reproduciendo en Spotify</div>
+  <div style="font-size:32px;font-weight:600" class="ell">Ruta 68</div><div style="font-size:20px;color:var(--t2)">Los Viajeros · Carretera</div>
+  <div class="prog" style="margin:22px 0 6px;height:5px"><i></i></div><div class="row peq" style="justify-content:space-between;font-size:13px"><span>1:24</span><span>3:41</span></div>
+  <div class="row" style="gap:26px;align-items:center;margin-top:18px">
+   <div class="ctl s" style="width:68px;height:68px">${I('skip_previous','font-size:38px')}</div><div class="ctl p" style="width:84px;height:84px">${I('pause','font-size:48px')}</div><div class="ctl s" style="width:68px;height:68px">${I('skip_next','font-size:38px')}</div>
+   <div style="flex:1"></div><div class="ctl s" style="width:56px;height:56px">${I('queue_music','font-size:28px')}</div></div>
+ </div></div>`,
+mensajes:()=>dock('mensajes')+`<div class="area col" style="gap:12px">
+ <div class="row" style="align-items:center"><div class="tabs" style="flex:1">
+  <div class="tab on">${I('chat','color:var(--wa);font-size:22px')}WhatsApp<span class="cnt" style="background:var(--wa);color:#04210f">3</span></div>
+  <div class="tab">${I('groups','color:#8B8DF0;font-size:22px')}Teams<span class="cnt" style="background:var(--teams)">1</span></div>
+  <div class="tab">${I('mail','color:var(--mail);font-size:22px')}Correo<span class="cnt" style="background:var(--mail)">2</span></div>
+  <div class="tab">${I('sms','color:var(--sms);font-size:22px')}SMS</div></div>
+  <div class="row peq" style="align-items:center;gap:6px;margin-left:14px;white-space:nowrap">${I('volume_up','color:var(--ac);font-size:22px')}Lectura automática</div></div>
+ <div class="card" style="padding:4px 6px;flex:1;overflow:hidden">
+  ${[['A','#E07A5F','Ana','¿A qué hora llegas? Te espero para comer 🙂','18:41',1],['F','#5B8E7D','Familia · Juan','Ya estamos todos en la casa','18:35',1],['P','#8D6CAB','Pedro Soto','Te mandé la ubicación del restaurante','18:02',1],['C','#4F7CAC','Carla','Gracias! Nos vemos mañana','Ayer',0]]
+   .map(([i,c,n,t,h,u])=>`<div class="it">${av(i,c,48)}<div style="flex:1;min-width:0"><div style="font-size:18px;font-weight:600">${n}</div><div class="ell" style="font-size:16px;color:${u?'var(--t1)':'var(--t2)'}">${t}</div></div><div class="col" style="align-items:flex-end;gap:8px"><span class="peq" style="font-size:13px">${h}</span>${u?'<span class="dot"></span>':''}</div><div class="ctl s" style="width:48px;height:48px;margin-left:6px">${I('play_arrow','font-size:28px')}</div></div>`).join('')}
+ </div></div>`,
+correo:()=>dock('mensajes')+`<div class="area col" style="gap:12px">
+ <div class="row" style="align-items:center"><div class="tabs" style="flex:1">
+  <div class="tab">${I('chat','color:var(--wa);font-size:22px')}WhatsApp<span class="cnt" style="background:var(--wa);color:#04210f">3</span></div>
+  <div class="tab">${I('groups','color:#8B8DF0;font-size:22px')}Teams<span class="cnt" style="background:var(--teams)">1</span></div>
+  <div class="tab on">${I('mail','color:var(--mail);font-size:22px')}Correo<span class="cnt" style="background:var(--mail)">2</span></div>
+  <div class="tab">${I('sms','color:var(--sms);font-size:22px')}SMS</div></div>
+  <div class="row peq" style="align-items:center;gap:6px;margin-left:14px;white-space:nowrap">${I('volume_up','color:var(--ac);font-size:22px')}Lectura automática</div></div>
+ <div class="card" style="padding:4px 6px;flex:1;overflow:hidden">
+  ${[['M','#C0504D','María González · Gmail','Reunión de mañana movida a las 10:00','17:50',1],['B','#3F7F6E','Banco · Outlook','Su estado de cuenta de noviembre está disponible','16:12',1],['L','#7A6A53','LinkedIn · Gmail','Tienes 3 nuevas invitaciones','Ayer',0]]
+   .map(([i,c,n,t,h,u])=>`<div class="it">${av(i,c,48)}<div style="flex:1;min-width:0"><div style="font-size:18px;font-weight:600">${n}</div><div class="ell" style="font-size:16px;color:${u?'var(--t1)':'var(--t2)'}">${t}</div></div><div class="col" style="align-items:flex-end;gap:8px"><span class="peq" style="font-size:13px">${h}</span>${u?'<span class="dot"></span>':''}</div><div class="ctl s" style="width:48px;height:48px;margin-left:6px">${I('play_arrow','font-size:28px')}</div></div>`).join('')}
+ </div></div>`,
+telefono:()=>dock('telefono')+`<div class="area" style="gap:16px">
+ <div class="card col" style="flex:1.4"><div class="tit">${I('star','color:var(--amar)')}Favoritos</div>
+  <div class="row" style="justify-content:space-around;flex:1;align-items:center">
+  ${[['M','#E07A5F','Mamá'],['C','#5B8E7D','Casa'],['J','#4F7CAC','Juan']].map(([i,c,n])=>`<div class="col" style="align-items:center;gap:10px">${av(i,c,92)}<div style="font-size:18px;font-weight:600">${n}</div></div>`).join('')}</div>
+  <div class="peq" style="text-align:center">${I('mic','font-size:16px;vertical-align:-3px;color:var(--ac)')} Di «Hola Auto, llama a Mamá»</div></div>
+ <div class="col" style="flex:1;gap:16px"><div class="card col" style="flex:1;align-items:center;justify-content:center;gap:12px"><div class="ico" style="width:72px;height:72px;border-radius:22px;background:var(--verde)">${I('dialpad','font-size:40px')}</div><div style="font-size:20px;font-weight:600">Teclado</div></div>
+  <div class="card col" style="flex:1;align-items:center;justify-content:center;gap:12px"><div class="ico" style="width:72px;height:72px;border-radius:22px;background:var(--s3)">${I('history','font-size:40px')}</div><div style="font-size:20px;font-weight:600">Recientes</div></div></div></div>`,
+voz:()=>P.inicio()+`<div class="velo"></div><div class="panel">
+  <div class="onda">${[18,34,52,40,26,46,30,16,38,22].map(h=>`<i style="height:${h}px"></i>`).join('')}</div>
+  <div style="flex:1;min-width:0"><div class="peq" style="font-size:15px">Te escucho…</div><div style="font-size:26px;font-weight:600">“llama a Mamá”</div>
+   <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><span class="sug">Siguiente canción</span><span class="sug">Pon música de…</span><span class="sug">Llévame a casa</span><span class="sug">Lee mis mensajes</span></div></div>
+  <div class="ctl s" style="width:56px;height:56px">${I('close','font-size:30px')}</div></div>`,
+leyendo:()=>P.musica()+`<div class="aviso">${av('A','#E07A5F',52,WA)}
+  <div style="flex:1;min-width:0"><div class="row" style="gap:8px;align-items:center"><span class="peq" style="font-size:14px;color:var(--ac);font-weight:600">${I('volume_up','font-size:18px;vertical-align:-4px')} Leyendo · WhatsApp</span></div>
+   <div style="font-size:19px;font-weight:600">Ana</div><div class="ell" style="font-size:16px">¿A qué hora llegas? Te espero para comer 🙂</div>
+   <div class="peq" style="font-size:13px;margin-top:2px">Di «para» o «no leas» para detener</div></div>
+  <div class="btn ac" style="height:52px">${I('stop','font-size:26px')}Detener</div></div>`,
+};
+document.getElementById('tel').innerHTML=P[(location.hash||'#inicio').slice(1)]();
+</script></body></html>
