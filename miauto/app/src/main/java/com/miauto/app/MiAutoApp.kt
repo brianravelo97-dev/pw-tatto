@@ -6,6 +6,7 @@ import com.miauto.app.data.MediaRepository
 import com.miauto.app.data.MensajesRepository
 import com.miauto.app.data.PreferenciasRepository
 import com.miauto.app.services.LectorVoz
+import com.miauto.app.services.voz.AsistenteVoz
 
 class MiAutoApp : Application() {
     lateinit var contenedor: Contenedor
@@ -23,4 +24,5 @@ class Contenedor(context: Context) {
     val mensajes = MensajesRepository()
     val media = MediaRepository(context)
     val lectorVoz: LectorVoz by lazy { LectorVoz(context) }
+    val asistente: AsistenteVoz by lazy { AsistenteVoz(context, lectorVoz, media, mensajes, preferencias) }
 }

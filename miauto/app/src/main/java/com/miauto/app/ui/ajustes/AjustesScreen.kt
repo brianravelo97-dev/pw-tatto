@@ -43,6 +43,8 @@ import com.miauto.app.data.modelo.AppMensajeria
 import com.miauto.app.data.modelo.Favorito
 import com.miauto.app.data.modelo.Navegador
 import com.miauto.app.services.EstadoVoz
+import com.miauto.app.services.VozService
+import com.miauto.app.services.voz.FaseAsistente
 import com.miauto.app.ui.componentes.LocalAvisos
 import com.miauto.app.ui.componentes.contenedor
 import com.miauto.app.ui.componentes.rememberPermiso
@@ -56,6 +58,7 @@ fun AjustesScreen() {
     val prefs by vm.preferencias.collectAsStateWithLifecycle()
     val voz by vm.estadoVoz.collectAsStateWithLifecycle()
     val dispositivos by vm.dispositivos.collectAsStateWithLifecycle()
+    val asistente by c.asistente.estado.collectAsStateWithLifecycle()
     val permisoBluetooth = rememberPermiso(Permisos::bluetooth)
     val avisos = LocalAvisos.current
 
@@ -65,10 +68,38 @@ fun AjustesScreen() {
     ) {
         Seccion("Permisos") { PermisosSeccion() }
 
+        Seccion("Asistente «Waton»") {
+            FilaInterruptor("Escuchar «Waton» mientras MiAuto está abierta", prefs.escucharWaton) { escuchar ->
+                vm.cambiarEscucharWaton(escuchar)
+                if (escuchar) VozService.iniciar(context) else VozService.detener(context)
+            }
+            Text(
+                when (asistente.fase) {
+                    FaseAsistente.APAGADO -> asistente.error ?: "Apagado."
+                    FaseAsistente.CARGANDO -> "Preparando el reconocimiento de voz…"
+                    FaseAsistente.ERROR -> asistente.error ?: "Hubo un problema con el micrófono."
+                    else -> "Escuchando. Di «Hola Waton» o «Waton, …» seguido de tu orden."
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                "Ejemplos: «Waton, siguiente canción» · «Waton, pon música de Los Prisioneros» · «Waton, llama a Mamá» · " +
+                    "«Waton, llévame a casa» · «Waton, lee mis mensajes». Para cortar una lectura basta decir «para» o «no leas».",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            FilledTonalButton(onClick = { c.asistente.activarManual() }) { Text("Hablar ahora") }
+        }
+
         Seccion("Lectura de mensajes") {
-            FilaInterruptor("Leer mensajes en voz alta", prefs.lecturaActiva, vm::cambiarLectura)
+            FilaInterruptor("Leer mensajes nuevos en voz alta", prefs.lecturaActiva, vm::cambiarLectura)
+            Text(
+                "Los mensajes se leen solos apenas llegan. Los correos se anuncian y Waton te pregunta si quieres escucharlos.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Text("Apps que se leen", style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 AppMensajeria.entries.forEach { app ->
                     val elegida = app in prefs.appsLeidas
                     FilterChip(
@@ -167,7 +198,7 @@ fun AjustesScreen() {
             )
         }
 
-        Seccion("Teléfono: favoritos") {
+        Seccion("Favoritos") {
             val campos = remember(prefs.favoritos) {
                 prefs.favoritos.map { mutableStateOf(it.nombre) to mutableStateOf(it.numero) }
             }
@@ -197,7 +228,7 @@ fun AjustesScreen() {
         }
 
         Text(
-            "MiAuto 1.0 · uso personal",
+            "MiAuto 2.0 · uso personal",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 8.dp),

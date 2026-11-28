@@ -21,7 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.miauto.app.ui.theme.Advertencia
+import com.miauto.app.ui.theme.Amarillo
 
 /** Tarjeta que explica por qué falta un permiso y lleva a activarlo. */
 @Composable
@@ -34,18 +34,18 @@ fun AvisoPermiso(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
-        Row(Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.Lock, contentDescription = null, tint = Advertencia, modifier = Modifier.size(40.dp))
-            Spacer(Modifier.width(20.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(titulo, style = MaterialTheme.typography.titleLarge)
+        Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Lock, contentDescription = null, tint = Amarillo, modifier = Modifier.size(32.dp))
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(titulo, style = MaterialTheme.typography.titleMedium)
                 Text(explicacion, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Spacer(Modifier.width(20.dp))
-            Button(onClick = onActivar, modifier = Modifier.heightIn(min = 56.dp)) {
+            Spacer(Modifier.width(16.dp))
+            Button(onClick = onActivar, modifier = Modifier.heightIn(min = 52.dp)) {
                 Text(textoBoton, style = MaterialTheme.typography.labelLarge)
             }
         }

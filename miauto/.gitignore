@@ -12,3 +12,6 @@
 *.aab
 *.keystore
 *.jks
+
+# Modelo de voz descargado automáticamente al compilar
+/app/src/main/assets/modelo-es/

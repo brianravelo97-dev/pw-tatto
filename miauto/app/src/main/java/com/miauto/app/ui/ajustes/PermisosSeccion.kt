@@ -26,8 +26,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.miauto.app.services.VozService
 import com.miauto.app.ui.componentes.rememberPermiso
-import com.miauto.app.ui.theme.Exito
+import com.miauto.app.ui.theme.Verde
 import com.miauto.app.util.Permisos
 
 /** Lista de permisos con su explicación y un botón para activar cada uno. */
@@ -40,10 +41,15 @@ fun PermisosSeccion() {
     val sobreApps = rememberPermiso(Permisos::mostrarSobreApps)
     val avisos = rememberPermiso(Permisos::notificaciones)
     val llamadas = rememberPermiso(Permisos::llamadas)
+    val microfono = rememberPermiso(Permisos::microfono)
+    val contactos = rememberPermiso(Permisos::contactos)
 
     // Si un permiso ya se pidió y se rechazó, Android no vuelve a preguntar: se abre la ficha de la app.
     var pedidos by rememberSaveable { mutableStateOf(setOf<String>()) }
-    val lanzador = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val lanzador = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
+        // Si se acaba de conceder el micrófono, el asistente «Waton» empieza a escuchar.
+        if (concedido && Permisos.microfono(context)) VozService.iniciar(context)
+    }
     fun pedir(permiso: String?) {
         if (permiso == null) return
         if (permiso in pedidos) Permisos.abrirDetallesApp(context)
@@ -62,6 +68,21 @@ fun PermisosSeccion() {
                 "Ajustes > Apps > MiAuto > menú ⋮ > «Permitir ajustes restringidos», y vuelve a intentarlo.",
             concedido = notificaciones,
             onActivar = { Permisos.abrirAccesoNotificaciones(context) },
+        )
+        HorizontalDivider()
+        FilaPermiso(
+            titulo = "Micrófono",
+            explicacion = "Para escuchar «Waton» y tus órdenes, y para que «para» o «no leas» detengan la lectura. " +
+                "El reconocimiento de «Waton» funciona dentro del teléfono, sin enviar tu voz a internet.",
+            concedido = microfono,
+            onActivar = { pedir(android.Manifest.permission.RECORD_AUDIO) },
+        )
+        HorizontalDivider()
+        FilaPermiso(
+            titulo = "Contactos",
+            explicacion = "Para que «Waton, llama a Mamá» encuentre el número en tu agenda. Solo se lee el nombre y el número.",
+            concedido = contactos,
+            onActivar = { pedir(android.Manifest.permission.READ_CONTACTS) },
         )
         HorizontalDivider()
         FilaPermiso(
@@ -107,9 +128,9 @@ private fun FilaPermiso(titulo: String, explicacion: String, concedido: Boolean,
         Spacer(Modifier.width(20.dp))
         if (concedido) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Exito, modifier = Modifier.size(28.dp))
+                Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Verde, modifier = Modifier.size(28.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Activado", style = MaterialTheme.typography.labelLarge, color = Exito)
+                Text("Activado", style = MaterialTheme.typography.labelLarge, color = Verde)
             }
         } else {
             Button(onClick = onActivar, modifier = Modifier.heightIn(min = 52.dp)) {

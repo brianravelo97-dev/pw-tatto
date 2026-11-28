@@ -8,12 +8,6 @@ import com.miauto.app.Contenedor
 import com.miauto.app.MiAutoApp
 import com.miauto.app.data.modelo.AppMensajeria
 import com.miauto.app.data.modelo.Mensaje
-import com.miauto.app.data.modelo.Preferencias
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 
 /**
  * Recibe las notificaciones del teléfono.
@@ -22,18 +16,7 @@ import kotlinx.coroutines.launch
  */
 class NotificacionesService : NotificationListenerService() {
 
-    private val alcance = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val contenedor: Contenedor get() = (application as MiAutoApp).contenedor
-
-    @Volatile
-    private var preferencias = Preferencias()
-
-    override fun onCreate() {
-        super.onCreate()
-        alcance.launch {
-            contenedor.preferencias.preferencias.collect { preferencias = it }
-        }
-    }
 
     override fun onListenerConnected() {
         super.onListenerConnected()
@@ -45,15 +28,7 @@ class NotificacionesService : NotificationListenerService() {
         val app = AppMensajeria.desdePaquete(this, sbn.packageName) ?: return
         val mensaje = extraerMensaje(sbn, app) ?: return
 
-        val esNuevo = contenedor.mensajes.agregar(mensaje)
-        if (esNuevo && preferencias.lecturaActiva && app in preferencias.appsLeidas) {
-            contenedor.lectorVoz.leer(mensaje.textoParaLeer())
-        }
-    }
-
-    override fun onDestroy() {
-        alcance.cancel()
-        super.onDestroy()
+        if (contenedor.mensajes.agregar(mensaje)) contenedor.asistente.nuevoMensaje(mensaje)
     }
 
     private fun extraerMensaje(sbn: StatusBarNotification, app: AppMensajeria): Mensaje? {
@@ -62,6 +37,8 @@ class NotificacionesService : NotificationListenerService() {
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return null
         if (sbn.isOngoing) return null
         if (n.category == Notification.CATEGORY_CALL) return null
+
+        if (app.esCorreo) return extraerCorreo(sbn)
 
         val estilo = NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(n)
         val ultimo = estilo?.messages?.lastOrNull()
@@ -89,6 +66,24 @@ class NotificacionesService : NotificationListenerService() {
             remitente = nombre,
             texto = texto.trim(),
             conversacion = conversacion?.trim()?.takeIf { it.isNotEmpty() && it != nombre },
+            hora = sbn.postTime,
+        )
+    }
+
+    /** Gmail y Outlook: título = remitente, texto = asunto, texto largo = asunto + comienzo del correo. */
+    private fun extraerCorreo(sbn: StatusBarNotification): Mensaje? {
+        val extras = sbn.notification.extras
+        val remitente = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim()
+        val asunto = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim()
+        if (remitente.isNullOrEmpty() || asunto.isNullOrEmpty()) return null
+        val largo = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.trim()
+        val detalle = largo?.removePrefix(asunto)?.trim()?.takeIf { it.isNotEmpty() }
+        return Mensaje(
+            app = AppMensajeria.CORREO,
+            remitente = remitente,
+            texto = asunto,
+            detalle = detalle,
+            origen = AppMensajeria.nombreCorreo(sbn.packageName),
             hora = sbn.postTime,
         )
     }

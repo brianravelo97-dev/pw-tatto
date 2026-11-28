@@ -29,6 +29,7 @@ class PreferenciasRepository(context: Context) {
     private object Claves {
         val LECTURA = booleanPreferencesKey("lectura_activa")
         val APPS = stringSetPreferencesKey("apps_leidas")
+        val ESCUCHAR_WATON = booleanPreferencesKey("escuchar_waton")
         val NAVEGADOR = stringPreferencesKey("navegador")
         val CASA = stringPreferencesKey("direccion_casa")
         val TRABAJO = stringPreferencesKey("direccion_trabajo")
@@ -49,6 +50,7 @@ class PreferenciasRepository(context: Context) {
                     ?.mapNotNull { nombre -> AppMensajeria.entries.firstOrNull { it.name == nombre } }
                     ?.toSet()
                     ?: defecto.appsLeidas,
+                escucharWaton = p[Claves.ESCUCHAR_WATON] ?: defecto.escucharWaton,
                 navegador = Navegador.entries.firstOrNull { it.name == p[Claves.NAVEGADOR] } ?: defecto.navegador,
                 direccionCasa = p[Claves.CASA] ?: "",
                 direccionTrabajo = p[Claves.TRABAJO] ?: "",
@@ -63,6 +65,10 @@ class PreferenciasRepository(context: Context) {
 
     suspend fun actualizarLectura(activa: Boolean) {
         store.edit { it[Claves.LECTURA] = activa }
+    }
+
+    suspend fun actualizarEscucharWaton(escuchar: Boolean) {
+        store.edit { it[Claves.ESCUCHAR_WATON] = escuchar }
     }
 
     suspend fun alternarApp(app: AppMensajeria, leer: Boolean) {

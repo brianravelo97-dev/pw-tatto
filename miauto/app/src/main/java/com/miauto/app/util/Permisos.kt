@@ -30,6 +30,10 @@ object Permisos {
 
     fun llamadas(context: Context): Boolean = concedido(context, Manifest.permission.CALL_PHONE)
 
+    fun microfono(context: Context): Boolean = concedido(context, Manifest.permission.RECORD_AUDIO)
+
+    fun contactos(context: Context): Boolean = concedido(context, Manifest.permission.READ_CONTACTS)
+
     /** Nombre del permiso que hay que pedir en tiempo de ejecución, o null si en esta versión no hace falta. */
     val permisoBluetooth: String? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Manifest.permission.BLUETOOTH_CONNECT else null

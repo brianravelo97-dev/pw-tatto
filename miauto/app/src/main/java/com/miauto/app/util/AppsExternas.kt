@@ -4,7 +4,10 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.app.SearchManager
 import android.net.Uri
+import android.provider.CallLog
+import android.provider.MediaStore
 import com.miauto.app.data.modelo.Navegador
 
 enum class ResultadoApertura { OK, NO_INSTALADA, ERROR }
@@ -37,6 +40,23 @@ object AppsExternas {
             Navegador.WAZE -> Uri.parse("https://waze.com/ul?q=$destino&navigate=yes")
         }
         return lanzar(context, Intent(Intent.ACTION_VIEW, uri).setPackage(navegador.paquete))
+    }
+
+    /** Busca y reproduce música: Spotify si está instalada; si no, YouTube Music. */
+    fun buscarMusica(context: Context, consulta: String): ResultadoApertura {
+        val paquete = listOf(SPOTIFY, YOUTUBE_MUSIC).firstOrNull { instalada(context, it) }
+            ?: return ResultadoApertura.NO_INSTALADA
+        val intent = Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH)
+            .putExtra(SearchManager.QUERY, consulta)
+            .putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
+            .setPackage(paquete)
+        return lanzar(context, intent)
+    }
+
+    /** Historial de llamadas de la app de teléfono. */
+    fun abrirRecientes(context: Context): ResultadoApertura {
+        val resultado = lanzar(context, Intent(Intent.ACTION_VIEW, CallLog.Calls.CONTENT_URI))
+        return if (resultado == ResultadoApertura.OK) resultado else abrirMarcador(context)
     }
 
     fun abrirPlayStore(context: Context, paquete: String) {

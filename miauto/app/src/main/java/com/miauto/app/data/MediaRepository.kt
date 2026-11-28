@@ -7,6 +7,7 @@ import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.os.SystemClock
 import com.miauto.app.data.modelo.EstadoMusica
 import com.miauto.app.services.NotificacionesService
 import com.miauto.app.util.Permisos
@@ -66,6 +67,14 @@ class MediaRepository(context: Context) {
         else c.transportControls.play()
     }
 
+    fun pausar() {
+        controlador?.transportControls?.pause()
+    }
+
+    fun reproducir() {
+        controlador?.transportControls?.play()
+    }
+
     fun siguiente() {
         controlador?.transportControls?.skipToNext()
     }
@@ -100,6 +109,7 @@ class MediaRepository(context: Context) {
             reproduciendo = c.playbackState?.state == PlaybackState.STATE_PLAYING,
             titulo = m?.getString(MediaMetadata.METADATA_KEY_TITLE)
                 ?: m?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE),
+            album = m?.getString(MediaMetadata.METADATA_KEY_ALBUM),
             artista = m?.getString(MediaMetadata.METADATA_KEY_ARTIST)
                 ?: m?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)
                 ?: m?.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE),
@@ -108,6 +118,10 @@ class MediaRepository(context: Context) {
             caratula = m?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
                 ?: m?.getBitmap(MediaMetadata.METADATA_KEY_ART)
                 ?: m?.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON),
+            duracionMs = m?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.coerceAtLeast(0L) ?: 0L,
+            posicionMs = c.playbackState?.position?.coerceAtLeast(0L) ?: 0L,
+            actualizadoEn = c.playbackState?.lastPositionUpdateTime ?: SystemClock.elapsedRealtime(),
+            velocidad = c.playbackState?.playbackSpeed ?: 1f,
         )
     }
 

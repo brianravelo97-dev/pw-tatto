@@ -4,6 +4,7 @@
     <string name="servicio_notificaciones">MiAuto: mensajes y música</string>
 
     <string name="nav_inicio">Inicio</string>
+    <string name="nav_apps">Apps</string>
     <string name="nav_mapas">Mapas</string>
     <string name="nav_musica">Música</string>
     <string name="nav_mensajes">Mensajes</string>
@@ -12,4 +13,6 @@
 
     <string name="canal_conexion">Conexión con el auto</string>
     <string name="canal_conexion_desc">Aviso para abrir MiAuto cuando el teléfono se conecta al auto</string>
+    <string name="canal_voz">Asistente de voz</string>
+    <string name="canal_voz_desc">Aviso fijo mientras MiAuto escucha «Waton»</string>
 </resources>

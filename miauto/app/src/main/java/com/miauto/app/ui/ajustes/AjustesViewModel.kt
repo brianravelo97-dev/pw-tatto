@@ -38,6 +38,7 @@ class AjustesViewModel(
     }
 
     fun cambiarLectura(activa: Boolean) = guardar { repo.actualizarLectura(activa) }
+    fun cambiarEscucharWaton(escuchar: Boolean) = guardar { repo.actualizarEscucharWaton(escuchar) }
     fun alternarApp(app: AppMensajeria, leer: Boolean) = guardar { repo.alternarApp(app, leer) }
     fun cambiarNavegador(navegador: Navegador) = guardar { repo.actualizarNavegador(navegador) }
     fun guardarDirecciones(casa: String, trabajo: String) = guardar { repo.actualizarDirecciones(casa, trabajo) }
@@ -45,7 +46,7 @@ class AjustesViewModel(
     fun cambiarAbrirAlConectar(abrir: Boolean) = guardar { repo.actualizarAbrirAlConectar(abrir) }
     fun guardarFavoritos(favoritos: List<Favorito>) = guardar { repo.actualizarFavoritos(favoritos) }
 
-    fun probarVoz() = lector.leer("Mensaje de MiAuto: la lectura de mensajes funciona correctamente.")
+    fun probarVoz() = lector.leer("¡Hola, watonsito! La lectura de mensajes funciona correctamente.")
 
     private fun guardar(accion: suspend () -> Unit) {
         viewModelScope.launch { accion() }
