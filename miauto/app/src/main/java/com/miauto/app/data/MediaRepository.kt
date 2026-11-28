@@ -3,11 +3,14 @@ package com.miauto.app.data
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.os.Bundle
 import android.os.SystemClock
+import android.view.KeyEvent
 import com.miauto.app.data.modelo.EstadoMusica
 import com.miauto.app.services.NotificacionesService
 import com.miauto.app.util.Permisos
@@ -29,6 +32,8 @@ class MediaRepository(context: Context) {
     val estado: StateFlow<EstadoMusica> = _estado.asStateFlow()
 
     private var controlador: MediaController? = null
+    private var sesiones: List<MediaController> = emptyList()
+    private val audio = appContext.getSystemService(AudioManager::class.java)
     private var escuchandoSesiones = false
 
     private val callback = object : MediaController.Callback() {
@@ -62,29 +67,52 @@ class MediaRepository(context: Context) {
     }
 
     fun playPausa() {
-        val c = controlador ?: return
+        val c = controlador ?: return tecla(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
         if (c.playbackState?.state == PlaybackState.STATE_PLAYING) c.transportControls.pause()
         else c.transportControls.play()
     }
 
     fun pausar() {
-        controlador?.transportControls?.pause()
+        controlador?.transportControls?.pause() ?: tecla(KeyEvent.KEYCODE_MEDIA_PAUSE)
     }
 
     fun reproducir() {
-        controlador?.transportControls?.play()
+        controlador?.transportControls?.play() ?: tecla(KeyEvent.KEYCODE_MEDIA_PLAY)
     }
 
     fun siguiente() {
-        controlador?.transportControls?.skipToNext()
+        controlador?.transportControls?.skipToNext() ?: tecla(KeyEvent.KEYCODE_MEDIA_NEXT)
     }
 
     fun anterior() {
-        controlador?.transportControls?.skipToPrevious()
+        controlador?.transportControls?.skipToPrevious() ?: tecla(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
     }
 
-    private fun elegir(sesiones: List<MediaController>?) {
-        val lista = sesiones.orEmpty()
+    /**
+     * Pide al reproductor que busque y reproduzca, sin abrir su pantalla.
+     * Prefiere Spotify y luego YouTube Music si tienen sesión abierta. Devuelve false si ninguno lo permite
+     * (por ejemplo, si la app está cerrada del todo).
+     */
+    fun buscarYReproducir(consulta: String): Boolean {
+        val preferidos = listOf("com.spotify.music", "com.google.android.apps.youtube.music")
+        val candidatos = sesiones.sortedBy { c -> preferidos.indexOf(c.packageName).let { if (it < 0) 99 else it } }
+        val elegido = candidatos.firstOrNull { c ->
+            val acciones = c.playbackState?.actions ?: 0L
+            acciones and PlaybackState.ACTION_PLAY_FROM_SEARCH != 0L
+        } ?: return false
+        elegido.transportControls.playFromSearch(consulta, Bundle())
+        return true
+    }
+
+    /** Sin sesión detectada: se envía la tecla multimedia, como el botón de unos audífonos. */
+    private fun tecla(codigo: Int) {
+        audio?.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, codigo))
+        audio?.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, codigo))
+    }
+
+    private fun elegir(nuevas: List<MediaController>?) {
+        val lista = nuevas.orEmpty()
+        sesiones = lista
         val elegido = lista.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: lista.firstOrNull()
         if (elegido?.sessionToken != controlador?.sessionToken) cambiarControlador(elegido)
         publicar()

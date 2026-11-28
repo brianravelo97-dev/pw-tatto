@@ -48,7 +48,7 @@ object InterpreteOrdenes {
     private val pausa = Regex("""\b(pausa|pausar|pausala|para la musica|deten la musica|apaga la musica)\b""")
     private val reanudar = Regex("""\b(continua|continuar|reanuda|reanudar|sigue|seguir|dale play|play|pon play)\b""")
     private val buscar = Regex(
-        """^(?:pon|ponme|ponle|busca|buscar|buscame|reproduce|reproducir|quiero escuchar|toca|tocame)\b""" +
+        """^(?:pon|ponme|ponle|pone|ponga|coloca|colocame|colocar|busca|buscar|buscame|reproduce|reproducir|quiero escuchar|toca|tocame)\b""" +
             """(?:\s+(?:las|los|la|el|una|un)\b)?""" +
             """(?:\s+(?:musica|canciones|cancion|temas|tema|disco|album)\b)?""" +
             """(?:\s+(?:del|de)\b)?\s*(.*)$""",

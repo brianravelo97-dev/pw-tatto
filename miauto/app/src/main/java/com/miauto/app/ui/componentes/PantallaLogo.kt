@@ -52,15 +52,15 @@ fun PantallaLogo(texto: String, despedida: Boolean, modifier: Modifier = Modifie
     }
     LaunchedEffect(despedida) {
         if (despedida) {
-            giro.animateTo(160f, tween(3_200, easing = FastOutSlowInEasing))
+            giro.animateTo(120f, tween(1_800, easing = FastOutSlowInEasing))
         } else {
             giro.animateTo(0f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessLow))
         }
     }
     LaunchedEffect(despedida) {
         if (despedida) {
-            escala.animateTo(0.75f, tween(3_200))
-            opacidad.animateTo(0f, tween(1_200))
+            escala.animateTo(0.8f, tween(1_400))
+            opacidad.animateTo(0f, tween(500))
         } else {
             escala.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow))
         }
@@ -107,6 +107,9 @@ fun saludoSegunHora(hora: Int = LocalTime.now().hour): String = when (hora) {
     else -> "¡Buenas noches, waton de mi vida!"
 }
 
-const val DESPEDIDA =
-    "¿Me dejarás botado? Entonces olvídame, no te necesito para funcionar. " +
-        "Ándate con la otra, esa que llamas Francisca… y no la trates mal."
+/** Despedida corta según la hora: «¡Buenas noches, waton!». */
+fun despedidaSegunHora(hora: Int = LocalTime.now().hour): String = when (hora) {
+    in 5..11 -> "¡Buenos días, waton!"
+    in 12..19 -> "¡Buenas tardes, waton!"
+    else -> "¡Buenas noches, waton!"
+}

@@ -10,6 +10,7 @@ import com.miauto.app.services.LectorVoz
 import com.miauto.app.util.AppsExternas
 import com.miauto.app.util.Permisos
 import com.miauto.app.util.ResultadoApertura
+import com.miauto.app.util.VolverAMiAuto
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -131,8 +132,11 @@ class AsistenteVoz(
 
     // ---------- Mensajes nuevos ----------
 
+    /** Si MiAuto está cerrada no se lee nada (el mensaje igual queda guardado en la lista). */
+    var appActiva: () -> Boolean = { true }
+
     fun nuevoMensaje(m: Mensaje) {
-        if (!prefs.lecturaActiva || m.app !in prefs.appsLeidas) return
+        if (!appActiva() || !prefs.lecturaActiva || m.app !in prefs.appsLeidas) return
         if (m.app.esCorreo && puedePreguntar()) {
             correoPendiente = m
             lector.leer(m.preguntaCorreo(), alTerminar = ::esperarSiNo)
@@ -266,8 +270,17 @@ class AsistenteVoz(
     }
 
     private fun buscarMusica(consulta: String, oido: String) {
+        // Primero se intenta sin salir de MiAuto, a través de la sesión del reproductor.
+        if (media.buscarYReproducir(consulta)) {
+            responder("Poniendo $consulta.", oido)
+            return
+        }
+        // Si el reproductor está cerrado hay que abrirlo; MiAuto vuelve sola al frente.
         when (AppsExternas.buscarMusica(ctx, consulta)) {
-            ResultadoApertura.OK -> responder("Poniendo $consulta.", oido)
+            ResultadoApertura.OK -> {
+                VolverAMiAuto.programar(ctx, VOLVER_DESDE_MUSICA_MS)
+                responder("Poniendo $consulta.", oido)
+            }
             ResultadoApertura.NO_INSTALADA -> responder("No encontré Spotify ni YouTube Music en el teléfono.", oido)
             ResultadoApertura.ERROR -> responder("No pude buscar esa música.", oido)
         }
@@ -295,7 +308,11 @@ class AsistenteVoz(
             responder("Aún no configuras la dirección de $nombre. Hazlo en Ajustes.", oido)
             return
         }
-        responder("Vamos a $nombre.", oido) { AppsExternas.navegar(ctx, prefs.navegador, direccion) }
+        responder("Vamos a $nombre.", oido) {
+            if (AppsExternas.navegar(ctx, prefs.navegador, direccion) == ResultadoApertura.OK) {
+                VolverAMiAuto.programar(ctx, VOLVER_DESDE_MAPAS_MS)
+            }
+        }
     }
 
     private fun leerUltimos(oido: String) {
@@ -383,6 +400,8 @@ class AsistenteVoz(
     private companion object {
         const val ESPERA_SI_NO_MS = 8_000L
         const val ESPERA_MICROFONO_MS = 450L
+        const val VOLVER_DESDE_MUSICA_MS = 3_000L
+        const val VOLVER_DESDE_MAPAS_MS = 5_000L
         val SALUDOS = listOf(
             "¡Hola, watonsito! ¿Qué necesitas?",
             "Aquí estoy, watonsito. Dime.",

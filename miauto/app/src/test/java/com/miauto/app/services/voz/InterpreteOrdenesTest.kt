@@ -50,6 +50,8 @@ class InterpreteOrdenesTest {
         assertEquals(Orden.BuscarMusica("los prisioneros"), orden("waton pon música de Los Prisioneros"))
         assertEquals(Orden.BuscarMusica("bad bunny"), orden("waton busca canciones de bad bunny"))
         assertEquals(Orden.BuscarMusica(null), orden("waton busca música"))
+        assertEquals(Orden.BuscarMusica("despacito"), orden("waton coloca la canción despacito"))
+        assertEquals(Orden.BuscarMusica("myriam hernandez"), orden("waton colócame música de Myriam Hernández"))
     }
 
     @Test

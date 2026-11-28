@@ -17,6 +17,7 @@ import com.miauto.app.MiAutoApp
 import com.miauto.app.data.modelo.Navegador
 import com.miauto.app.util.AppsExternas
 import com.miauto.app.util.ResultadoApertura
+import com.miauto.app.util.VolverAMiAuto
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -57,7 +58,10 @@ class Avisos(private val host: SnackbarHostState, private val alcance: Coroutine
             mostrar("Configura la dirección de $lugar en Ajustes.")
             return
         }
-        resultado(context, AppsExternas.navegar(context, navegador, direccion), navegador.nombre, navegador.paquete)
+        val r = AppsExternas.navegar(context, navegador, direccion)
+        resultado(context, r, navegador.nombre, navegador.paquete)
+        // MiAuto vuelve al frente y Google Maps queda en ventana flotante (imagen en imagen).
+        if (r == ResultadoApertura.OK) VolverAMiAuto.programar(context, 5_000L)
     }
 }
 

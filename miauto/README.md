@@ -134,6 +134,15 @@ app/src/main/java/com/miauto/app/
 └── util/                   Permisos, apertura de otras apps, batería y Bluetooth
 ```
 
+### Google Maps flotante sobre MiAuto
+
+Google Maps y Waze no se pueden mostrar *dentro* de otra app. Lo que hace MiAuto: al pedir una ruta abre la navegación y, a los 5 segundos, **vuelve sola al frente**; Google Maps queda en una **ventana flotante** (imagen en imagen) con las indicaciones. Para que funcione:
+
+1. Permiso **"Mostrar sobre otras apps"** activado para MiAuto (Ajustes → Permisos).
+2. En el teléfono: Ajustes → Apps → **Google Maps** → **Imagen en imagen** → Permitir.
+
+Waze no tiene ventana flotante; con Waze hay que volver a MiAuto a mano.
+
 ## 8. Limitaciones conocidas
 
 - **Apertura automática:** depende del permiso "Mostrar sobre otras apps". Algunos fabricantes (Xiaomi, Huawei, Oppo) además exigen permitir el **inicio automático** o desactivar la **optimización de batería** para MiAuto en sus ajustes.

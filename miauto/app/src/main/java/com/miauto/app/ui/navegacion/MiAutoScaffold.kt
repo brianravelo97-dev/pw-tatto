@@ -11,7 +11,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.core.content.ContextCompat
-import com.miauto.app.ui.componentes.DESPEDIDA
+import com.miauto.app.ui.componentes.despedidaSegunHora
 import com.miauto.app.ui.componentes.PantallaLogo
 import com.miauto.app.ui.componentes.saludoSegunHora
 import kotlinx.coroutines.CompletableDeferred
@@ -62,7 +62,7 @@ import com.miauto.app.util.Permisos
 private enum class FaseApp { BIENVENIDA, APP, DESPEDIDA }
 
 private const val DURACION_BIENVENIDA_MS = 2_600L
-private const val DURACION_MAXIMA_DESPEDIDA_MS = 15_000L
+private const val DURACION_MAXIMA_DESPEDIDA_MS = 4_000L
 
 private tailrec fun Context.buscarActividad(): Activity? = when (this) {
     is Activity -> this
@@ -104,15 +104,16 @@ fun MiAutoScaffold() {
         if (faltan.isNotEmpty()) pedirPermisos.launch(faltan.toTypedArray())
     }
 
-    // Despedida: se apaga el micrófono (para que no se escuche a sí mismo), habla y cierra.
+    // Despedida: deja de escuchar y de leer mensajes, dice «¡Buenas noches, waton!» y se cierra al tiro.
+    val despedida = remember(fase) { despedidaSegunHora() }
     LaunchedEffect(fase) {
         if (fase != FaseApp.DESPEDIDA) return@LaunchedEffect
+        c.appActiva = false
         c.lectorVoz.detener()
         VozService.detener(context)
         val termino = CompletableDeferred<Unit>()
-        c.lectorVoz.leer(DESPEDIDA) { termino.complete(Unit) }
+        c.lectorVoz.leer(despedida) { termino.complete(Unit) }
         withTimeoutOrNull(DURACION_MAXIMA_DESPEDIDA_MS) { termino.await() }
-        delay(400)
         context.buscarActividad()?.finishAndRemoveTask()
     }
 
@@ -154,7 +155,7 @@ fun MiAutoScaffold() {
             }
             AnimatedVisibility(visible = fase != FaseApp.APP, enter = fadeIn(), exit = fadeOut(tween(500))) {
                 PantallaLogo(
-                    texto = if (fase == FaseApp.DESPEDIDA) DESPEDIDA else saludo,
+                    texto = if (fase == FaseApp.DESPEDIDA) despedida else saludo,
                     despedida = fase == FaseApp.DESPEDIDA,
                 )
             }
