@@ -5,6 +5,8 @@ on:
     branches: [claude/miauto-android]
     paths:
       - "miauto/**"
+      - "!miauto/docs/**"
+      - "!miauto/README.md"
       - ".github/workflows/miauto-android.yml"
   workflow_dispatch:
 
