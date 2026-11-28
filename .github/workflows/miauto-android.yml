@@ -24,8 +24,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # Los servidores ubuntu de GitHub ya traen el Android SDK (ANDROID_HOME).
       - name: Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Gradle
         uses: gradle/actions/setup-gradle@v4
