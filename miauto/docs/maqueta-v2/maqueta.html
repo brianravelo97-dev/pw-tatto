@@ -14,15 +14,15 @@ body{background:#000;font-family:Roboto,system-ui,sans-serif;color:var(--t1);-we
 .tel{width:915px;height:412px;background:var(--fondo);display:flex;overflow:hidden;position:relative}
 .ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;display:inline-block;font-feature-settings:'liga'}
 /* Dock lateral */
-.dock{width:96px;background:var(--dock);display:flex;flex-direction:column;align-items:center;padding:14px 0 14px;gap:10px}
+.dock{width:96px;background:var(--dock);display:flex;flex-direction:column;align-items:center;padding:10px 0 12px;gap:7px}
 .hora{font-size:22px;font-weight:600;letter-spacing:.2px}
 .est{display:flex;gap:6px;color:var(--t2);font-size:13px;font-weight:500;align-items:center;margin-bottom:4px}
 .est .ms{font-size:16px}
-.tile{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;position:relative}
-.tile .ms{font-size:30px;color:#fff}
+.tile{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;position:relative}
+.tile .ms{font-size:26px;color:#fff}
 .tile.sel::before{content:"";position:absolute;left:-14px;top:14px;width:4px;height:28px;border-radius:2px;background:var(--ac)}
 .badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--rojo);font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid var(--dock)}
-.mic{width:60px;height:60px;border-radius:50%;background:var(--ac);display:grid;place-items:center;margin-top:auto}
+.mic{width:56px;height:56px;border-radius:50%;background:var(--ac);display:grid;place-items:center;margin-top:auto}
 .mic .ms{font-size:32px;color:#1a0d04}
 /* Área */
 .area{flex:1;padding:16px;display:flex;gap:16px;min-width:0}
@@ -52,9 +52,9 @@ body{background:#000;font-family:Roboto,system-ui,sans-serif;color:var(--t1);-we
 .it{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:16px}
 .it+.it{border-top:1px solid #23252a}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--ac);flex:none}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 18px;align-content:center;width:100%;padding:0 30px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:22px 18px;align-content:center;width:100%;padding:0 30px}
 .app{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:15px;font-weight:500}
-.app .tile{width:84px;height:84px;border-radius:24px}.app .tile .ms{font-size:44px}
+.app .tile{width:76px;height:76px;border-radius:22px}.app .tile .ms{font-size:44px}
 .velo{position:absolute;inset:0;background:rgba(8,8,9,.72)}
 .panel{position:absolute;left:112px;right:16px;bottom:16px;background:var(--s1);border-radius:26px;padding:20px 24px;display:flex;align-items:center;gap:22px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .onda{display:flex;gap:5px;align-items:center;height:56px}
@@ -66,7 +66,7 @@ body{background:#000;font-family:Roboto,system-ui,sans-serif;color:var(--t1);-we
 const I=(n,st='')=>`<span class="ms" style="${st}">${n}</span>`;
 function dock(sel,badge=6){
  const apps=[['apps','var(--s3)','inicio'],['navigation','var(--verde)','mapas'],['music_note','var(--ac)','musica'],['chat_bubble','var(--azul)','mensajes'],['call','var(--verde)','telefono']];
- return `<div class="dock"><div class="hora">18:42</div><div class="est">${I('bluetooth')}${I('battery_5_bar')}82%</div>
+ return `<div class="dock"><div class="hora">18:42</div><div class="est">${I('bluetooth')}${I('battery_5_bar')}82%</div><div style="background:var(--s2);border-radius:12px;padding:3px 10px;text-align:center;line-height:1"><div style="font-size:22px;font-weight:700">87</div><div style="font-size:10px;color:var(--t2)">km/h</div></div>
  ${apps.map(([i,c,k])=>`<div class="tile ${sel===k?'sel':''}" style="background:${c}">${I(i)}${k==='mensajes'&&badge?`<span class="badge">${badge}</span>`:''}</div>`).join('')}
  <div class="mic">${I('mic')}</div></div>`;
 }
@@ -80,12 +80,20 @@ const reproductor=(grande)=>`<div class="card col" style="flex:1">
   <div class="row" style="justify-content:center;gap:18px;margin-top:auto;align-items:center">
    <div class="ctl s" style="width:52px;height:52px">${I('skip_previous','font-size:30px')}</div><div class="ctl p" style="width:64px;height:64px">${I('pause','font-size:38px')}</div><div class="ctl s" style="width:52px;height:52px">${I('skip_next','font-size:30px')}</div></div></div>`;
 const P={
+bienvenida:()=>`<div style="position:absolute;inset:0;background:var(--fondo);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:1">
+ <svg viewBox="0 0 108 108" width="170" height="170" style="transform:rotate(0deg)"><path fill="none" stroke="#FF8A3D" stroke-width="6" d="M54,30a24,24 0,1 1,0 48a24,24 0,1 1,0 -48z"/><path fill="none" stroke="#FF8A3D" stroke-width="5" stroke-linecap="round" d="M32,51 L48,53 M76,51 L60,53 M54,60 L54,76"/><path fill="#FF8A3D" d="M54,47a7,7 0,1 1,0 14a7,7 0,1 1,0 -14z"/></svg>
+ <div style="font-size:44px;font-weight:700;margin-top:-6px">MiAuto</div>
+ <div style="font-size:21px;font-weight:600;color:var(--ac);margin-top:10px;text-align:center;max-width:720px;line-height:28px">¡Buenas tardes, waton de mi vida!</div></div>`,
+despedida:()=>`<div style="position:absolute;inset:0;background:var(--fondo);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0.92">
+ <svg viewBox="0 0 108 108" width="170" height="170" style="transform:rotate(120deg)"><path fill="none" stroke="#FF8A3D" stroke-width="6" d="M54,30a24,24 0,1 1,0 48a24,24 0,1 1,0 -48z"/><path fill="none" stroke="#FF8A3D" stroke-width="5" stroke-linecap="round" d="M32,51 L48,53 M76,51 L60,53 M54,60 L54,76"/><path fill="#FF8A3D" d="M54,47a7,7 0,1 1,0 14a7,7 0,1 1,0 -14z"/></svg>
+ <div style="font-size:44px;font-weight:700;margin-top:-6px">MiAuto</div>
+ <div style="font-size:21px;font-weight:600;color:var(--t2);margin-top:10px;text-align:center;max-width:720px;line-height:28px">¿Me dejarás botado? Entonces olvídame, no te necesito para funcionar. Ándate con la otra, esa que llamas Francisca… y no la trates mal.</div></div>`,
 inicio:()=>dock('inicio')+`<div class="area">
  <div class="card col" style="flex:1.15;gap:10px">
   <div class="tit" style="margin-bottom:2px">${I('near_me','color:var(--verde)')}¿A dónde vamos?</div>
   <div class="dest"><div class="ico" style="background:var(--verde)">${I('home')}</div><div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:600">Casa</div><div class="peq ell">Av. Providencia 1234, Santiago</div></div>${I('chevron_right','color:var(--t3);font-size:28px')}</div>
   <div class="dest"><div class="ico" style="background:var(--azul)">${I('work')}</div><div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:600">Trabajo</div><div class="peq ell">Isidora Goyenechea 3000, Las Condes</div></div>${I('chevron_right','color:var(--t3);font-size:28px')}</div>
-  <div class="peq" style="display:flex;align-items:center;gap:8px;padding:6px 4px">${I('mic','font-size:20px;color:var(--ac)')}Di «Hola Auto, llévame a casa»</div>
+  <div class="peq" style="display:flex;align-items:center;gap:8px;padding:6px 4px">${I('mic','font-size:20px;color:var(--ac)')}Di «Waton, llévame a casa»</div>
   <div class="row" style="margin-top:auto"><div class="btn" style="flex:1">${I('map','font-size:22px;color:var(--verde)')}Google Maps</div><div class="btn" style="flex:1">${I('navigation','font-size:22px;color:#33CCFF')}Waze</div></div>
  </div>
  <div class="col" style="flex:1;gap:16px;min-width:0">${reproductor(false)}
@@ -93,7 +101,7 @@ inicio:()=>dock('inicio')+`<div class="area">
  </div></div>`,
 apps:()=>dock('inicio')+`<div class="area"><div class="grid">
  ${[['navigation','var(--verde)','Mapas'],['music_note','var(--ac)','Música'],['chat_bubble','var(--azul)','Mensajes'],['call','var(--verde)','Teléfono'],
-    ['graphic_eq','#1DB954','Spotify'],['play_circle','#FF3D3D','YouTube Music'],['assistant_navigation','#33CCFF','Waze'],['settings','var(--s3)','Ajustes']]
+    ['graphic_eq','#1DB954','Spotify'],['play_circle','#FF3D3D','YouTube Music'],['assistant_navigation','#33CCFF','Waze'],['settings','var(--s3)','Ajustes'],['power_settings_new','#8E3B3B','Salir']]
    .map(([i,c,t])=>`<div class="app"><div class="tile" style="background:${c}">${I(i)}</div>${t}</div>`).join('')}</div></div>`,
 musica:()=>dock('musica')+`<div class="area" style="align-items:center;gap:28px;padding:20px 28px">
  <div class="art" style="height:100%;aspect-ratio:1;border-radius:22px"></div>
@@ -131,7 +139,7 @@ telefono:()=>dock('telefono')+`<div class="area" style="gap:16px">
  <div class="card col" style="flex:1.4"><div class="tit">${I('star','color:var(--amar)')}Favoritos</div>
   <div class="row" style="justify-content:space-around;flex:1;align-items:center">
   ${[['M','#E07A5F','Mamá'],['C','#5B8E7D','Casa'],['J','#4F7CAC','Juan']].map(([i,c,n])=>`<div class="col" style="align-items:center;gap:10px">${av(i,c,92)}<div style="font-size:18px;font-weight:600">${n}</div></div>`).join('')}</div>
-  <div class="peq" style="text-align:center">${I('mic','font-size:16px;vertical-align:-3px;color:var(--ac)')} Di «Hola Auto, llama a Mamá»</div></div>
+  <div class="peq" style="text-align:center">${I('mic','font-size:16px;vertical-align:-3px;color:var(--ac)')} Di «Waton, llama a Mamá»</div></div>
  <div class="col" style="flex:1;gap:16px"><div class="card col" style="flex:1;align-items:center;justify-content:center;gap:12px"><div class="ico" style="width:72px;height:72px;border-radius:22px;background:var(--verde)">${I('dialpad','font-size:40px')}</div><div style="font-size:20px;font-weight:600">Teclado</div></div>
   <div class="card col" style="flex:1;align-items:center;justify-content:center;gap:12px"><div class="ico" style="width:72px;height:72px;border-radius:22px;background:var(--s3)">${I('history','font-size:40px')}</div><div style="font-size:20px;font-weight:600">Recientes</div></div></div></div>`,
 voz:()=>P.inicio()+`<div class="velo"></div><div class="panel">
