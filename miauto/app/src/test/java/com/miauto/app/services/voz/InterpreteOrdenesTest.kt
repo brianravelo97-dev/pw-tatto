@@ -15,9 +15,12 @@ class InterpreteOrdenesTest {
 
     @Test
     fun detectaLaPalabraDeActivacionYSusVariantes() {
-        listOf("Hola Waton", "waton estás?", "Guatón, llama a mamá", "hola batón", "watoncito", "oye watonsito")
-            .forEach { assertTrue(it, InterpreteOrdenes.contieneActivacion(it)) }
-        listOf("hola", "llama a mamá", "el gato", "botón").forEach { assertFalse(it, InterpreteOrdenes.contieneActivacion(it)) }
+        listOf(
+            "Hola Waton", "waton estás?", "Guatón, llama a mamá", "hola batón", "watoncito", "oye watonsito",
+            "hola wat on", "gua ton siguiente canción", "hola botón", "hola watón", "huatón", "wuaton",
+        ).forEach { assertTrue(it, InterpreteOrdenes.contieneActivacion(it)) }
+        listOf("hola", "llama a mamá", "el gato", "un camión", "la casa", "dato")
+            .forEach { assertFalse(it, InterpreteOrdenes.contieneActivacion(it)) }
     }
 
     @Test
@@ -81,6 +84,19 @@ class InterpreteOrdenesTest {
         assertEquals(Orden.No, InterpreteOrdenes.respuestaSiNo("no, después"))
         assertEquals(Orden.No, InterpreteOrdenes.respuestaSiNo("ahora no"))
         assertNull(InterpreteOrdenes.respuestaSiNo("mmm"))
+    }
+
+    @Test
+    fun ordenConActivacionPartida() {
+        assertEquals(Orden.Llamar("mama"), orden("wat on llama a mamá"))
+        assertEquals(Orden.Siguiente, orden("hola gua ton siguiente canción"))
+    }
+
+    @Test
+    fun coordenadas() {
+        assertTrue(InterpreteOrdenes.sonCoordenadas("-33.4372,-70.6506"))
+        assertTrue(InterpreteOrdenes.sonCoordenadas(" -33.43 , -70.65 "))
+        assertFalse(InterpreteOrdenes.sonCoordenadas("Av. Providencia 1234, Santiago"))
     }
 
     @Test

@@ -49,6 +49,7 @@ import com.miauto.app.ui.componentes.LocalAvisos
 import com.miauto.app.ui.componentes.contenedor
 import com.miauto.app.ui.componentes.rememberPermiso
 import com.miauto.app.util.Permisos
+import com.miauto.app.util.UbicacionActual
 
 @Composable
 fun AjustesScreen() {
@@ -59,6 +60,7 @@ fun AjustesScreen() {
     val voz by vm.estadoVoz.collectAsStateWithLifecycle()
     val dispositivos by vm.dispositivos.collectAsStateWithLifecycle()
     val asistente by c.asistente.estado.collectAsStateWithLifecycle()
+    val ultimoOido by c.asistente.ultimoOido.collectAsStateWithLifecycle()
     val permisoBluetooth = rememberPermiso(Permisos::bluetooth)
     val avisos = LocalAvisos.current
 
@@ -83,6 +85,20 @@ fun AjustesScreen() {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Text("Lo último que escuchó", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        if (ultimoOido.isBlank()) "Aún nada. Habla cerca del teléfono y aparecerá aquí." else "«$ultimoOido»",
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        "Si al decir «Waton» aquí aparece otra palabra, avísale a quien programa MiAuto para agregarla.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             Text(
                 "Ejemplos: «Waton, siguiente canción» · «Waton, pon música de Los Prisioneros» · «Waton, llama a Mamá» · " +
                     "«Waton, llévame a casa» · «Waton, lee mis mensajes». Para cortar una lectura basta decir «para» o «no leas».",
@@ -155,10 +171,36 @@ fun AjustesScreen() {
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Button(onClick = {
-                vm.guardarDirecciones(casa, trabajo)
-                avisos.mostrar("Direcciones guardadas")
-            }) { Text("Guardar direcciones") }
+            Text(
+                "Escribe la dirección como la buscarías en Google Maps (calle, número y comuna) o el nombre de un lugar. " +
+                    "No hace falta ningún enlace. Si estás en el lugar, usa «Aquí» para guardar tu ubicación exacta.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button(onClick = {
+                    vm.guardarDirecciones(casa, trabajo)
+                    avisos.mostrar("Direcciones guardadas")
+                }) { Text("Guardar direcciones") }
+                listOf("Casa", "Trabajo").forEach { lugar ->
+                    OutlinedButton(onClick = {
+                        if (!Permisos.ubicacion(context)) {
+                            avisos.mostrar("Activa la ubicación en Permisos para usar tu posición actual.")
+                            return@OutlinedButton
+                        }
+                        avisos.mostrar("Buscando tu ubicación…")
+                        UbicacionActual.obtener(context) { punto ->
+                            if (punto == null) {
+                                avisos.mostrar("No pude obtener tu ubicación. Revisa que el GPS esté encendido.")
+                            } else {
+                                if (lugar == "Casa") casa = punto else trabajo = punto
+                                vm.guardarDirecciones(if (lugar == "Casa") punto else casa, if (lugar == "Trabajo") punto else trabajo)
+                                avisos.mostrar("$lugar guardado con tu ubicación actual")
+                            }
+                        }
+                    }) { Text("Aquí = $lugar") }
+                }
+            }
         }
 
         Seccion("Bluetooth del auto") {

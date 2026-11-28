@@ -77,3 +77,10 @@ fun rememberPermiso(comprobar: (Context) -> Boolean): Boolean {
     }
     return concedido
 }
+
+/** Texto para mostrar una dirección guardada: si son coordenadas GPS, no se muestran los números. */
+fun mostrarDireccion(direccion: String, siVacia: String): String = when {
+    direccion.isBlank() -> siVacia
+    com.miauto.app.services.voz.InterpreteOrdenes.sonCoordenadas(direccion) -> "Ubicación guardada (GPS)"
+    else -> direccion
+}

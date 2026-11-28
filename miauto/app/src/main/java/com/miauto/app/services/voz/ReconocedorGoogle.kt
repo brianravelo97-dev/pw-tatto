@@ -14,20 +14,27 @@ import android.speech.SpeechRecognizer
  */
 class ReconocedorGoogle(private val context: Context) {
 
+    companion object {
+        const val OCUPADO = "El micrófono está ocupado"
+    }
+
     private var reconocedor: SpeechRecognizer? = null
 
     fun disponible(): Boolean = SpeechRecognizer.isRecognitionAvailable(context)
 
-    fun escuchar(alNivel: (Float) -> Unit, alParcial: (String) -> Unit, alTerminar: (String?) -> Unit) {
+    /**
+     * Escucha una frase. [alTerminar] recibe el texto, o null y un mensaje de error en español.
+     */
+    fun escuchar(alNivel: (Float) -> Unit, alParcial: (String) -> Unit, alTerminar: (String?, String?) -> Unit) {
         cancelar()
         val r = SpeechRecognizer.createSpeechRecognizer(context)
         reconocedor = r
         var terminado = false
-        fun fin(texto: String?) {
+        fun fin(texto: String?, error: String? = null) {
             if (terminado) return
             terminado = true
-            alTerminar(texto)
             cancelar()
+            alTerminar(texto, error)
         }
         r.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) = Unit
@@ -35,7 +42,7 @@ class ReconocedorGoogle(private val context: Context) {
             override fun onRmsChanged(rmsdB: Float) = alNivel(((rmsdB + 2f) / 12f).coerceIn(0f, 1f))
             override fun onBufferReceived(buffer: ByteArray?) = Unit
             override fun onEndOfSpeech() = Unit
-            override fun onError(error: Int) = fin(null)
+            override fun onError(error: Int) = fin(null, mensajeError(error))
             override fun onResults(results: Bundle?) = fin(primero(results))
             override fun onPartialResults(partialResults: Bundle?) {
                 primero(partialResults)?.let(alParcial)
@@ -56,6 +63,17 @@ class ReconocedorGoogle(private val context: Context) {
             it.destroy()
         }
         reconocedor = null
+    }
+
+    private fun mensajeError(codigo: Int): String = when (codigo) {
+        SpeechRecognizer.ERROR_NO_MATCH -> "No te entendí"
+        SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "No escuché nada"
+        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER ->
+            "Sin conexión a internet para entender la orden"
+        SpeechRecognizer.ERROR_AUDIO -> "El micrófono no está disponible"
+        SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> OCUPADO
+        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Falta el permiso de micrófono"
+        else -> "No pude escuchar (error $codigo)"
     }
 
     private fun primero(b: Bundle?): String? =

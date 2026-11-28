@@ -45,6 +45,7 @@ import com.miauto.app.ui.componentes.LocalAvisos
 import com.miauto.app.ui.componentes.Tarjeta
 import com.miauto.app.ui.componentes.TituloTarjeta
 import com.miauto.app.ui.componentes.contenedor
+import com.miauto.app.ui.componentes.mostrarDireccion
 import com.miauto.app.ui.componentes.rememberPermiso
 import com.miauto.app.ui.mensajes.horaCorta
 import com.miauto.app.ui.musica.BarraProgreso
@@ -107,7 +108,7 @@ private fun Destinos(prefs: Preferencias, microfono: Boolean, modifier: Modifier
             titulo = "Casa",
             icono = Icons.Rounded.Home,
             colorIcono = Verde,
-            subtitulo = prefs.direccionCasa.ifBlank { "Configúrala en Ajustes" },
+            subtitulo = mostrarDireccion(prefs.direccionCasa, "Configúrala en Ajustes"),
             onClick = { avisos.navegarA(context, prefs.navegador, prefs.direccionCasa, "Casa") },
             final = flecha,
         )
@@ -116,7 +117,7 @@ private fun Destinos(prefs: Preferencias, microfono: Boolean, modifier: Modifier
             titulo = "Trabajo",
             icono = Icons.Rounded.Work,
             colorIcono = Azul,
-            subtitulo = prefs.direccionTrabajo.ifBlank { "Configúralo en Ajustes" },
+            subtitulo = mostrarDireccion(prefs.direccionTrabajo, "Configúralo en Ajustes"),
             onClick = { avisos.navegarA(context, prefs.navegador, prefs.direccionTrabajo, "Trabajo") },
             final = flecha,
         )

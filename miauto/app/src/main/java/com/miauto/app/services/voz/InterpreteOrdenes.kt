@@ -31,10 +31,11 @@ object InterpreteOrdenes {
     const val TRABAJO = "trabajo"
 
     /**
-     * "Waton" y cómo suele transcribirlo un reconocedor: guatón, watón, batón, vatón,
-     * y diminutivos (watoncito, watonsito).
+     * Formas en que un reconocedor suele escribir «waton» (guatón, watón, batón…).
+     * Se acepta también una letra de diferencia («botón», «baton») y la palabra partida en dos («wat on»).
      */
-    private val activacion = Regex("""\b(?:gu|w|b|v)aton(?:cito|sito)?\b""")
+    private val formasActivacion = listOf("waton", "guaton", "baton", "vaton", "gaton", "uaton")
+    private val diminutivos = Regex("""(cito|sito|zito)$""")
 
     private val detener = Regex(
         """\b(para|parale|detente|deten|no leas|no lo leas|no me leas|silencio|basta|callate|deja de leer|stop|ya basta)\b""",
@@ -69,14 +70,49 @@ object InterpreteOrdenes {
             .replace(Regex("""\s+"""), " ")
             .trim()
 
-    fun contieneActivacion(texto: String): Boolean = activacion.containsMatchIn(normalizar(texto))
+    fun contieneActivacion(texto: String): Boolean = buscarActivacion(normalizar(texto).split(" ")) != null
 
     /** Lo que se dijo después de "waton", sin saludos de relleno. Null si no se dijo "waton". */
     fun textoTrasActivacion(texto: String): String? {
-        val n = normalizar(texto)
-        val coincidencia = activacion.find(n) ?: return null
-        return n.substring(coincidencia.range.last + 1).trim().replace(relleno, "").trim()
+        val palabras = normalizar(texto).split(" ").filter { it.isNotEmpty() }
+        val fin = buscarActivacion(palabras) ?: return null
+        return palabras.drop(fin).joinToString(" ").replace(relleno, "").trim()
     }
+
+    /** Posición siguiente a la palabra de activación, o null si no está. */
+    private fun buscarActivacion(palabras: List<String>): Int? {
+        for (i in palabras.indices) {
+            if (esActivacion(palabras[i])) return i + 1
+            if (i + 1 < palabras.size && esActivacion(palabras[i] + palabras[i + 1])) return i + 2
+        }
+        return null
+    }
+
+    private fun esActivacion(palabra: String): Boolean {
+        val base = palabra.replace(diminutivos, "")
+        if (base.length < 4) return false
+        return formasActivacion.any { forma -> base == forma || (base.length >= 5 && distancia(base, forma) <= 1) }
+    }
+
+    /** Distancia de edición (cuántas letras hay que cambiar, agregar o quitar). */
+    internal fun distancia(a: String, b: String): Int {
+        val fila = IntArray(b.length + 1) { it }
+        for (i in 1..a.length) {
+            var diagonal = fila[0]
+            fila[0] = i
+            for (j in 1..b.length) {
+                val arriba = fila[j]
+                fila[j] = minOf(fila[j] + 1, fila[j - 1] + 1, diagonal + if (a[i - 1] == b[j - 1]) 0 else 1)
+                diagonal = arriba
+            }
+        }
+        return fila[b.length]
+    }
+
+    private val coordenadas = Regex("""^\s*-?\d{1,3}(\.\d+)?\s*,\s*-?\d{1,3}(\.\d+)?\s*$""")
+
+    /** true si el destino es «latitud,longitud» (guardado con «Usar dónde estoy ahora»). */
+    fun sonCoordenadas(texto: String): Boolean = coordenadas.matches(texto)
 
     /** Frase corta para detener la lectura ("para", "no leas", "silencio"…). */
     fun esDetener(texto: String): Boolean {

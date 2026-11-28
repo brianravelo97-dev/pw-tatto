@@ -9,6 +9,7 @@ import android.net.Uri
 import android.provider.CallLog
 import android.provider.MediaStore
 import com.miauto.app.data.modelo.Navegador
+import com.miauto.app.services.voz.InterpreteOrdenes
 
 enum class ResultadoApertura { OK, NO_INSTALADA, ERROR }
 
@@ -34,10 +35,13 @@ object AppsExternas {
     /** Abre la navegación directa hacia una dirección. */
     fun navegar(context: Context, navegador: Navegador, direccion: String): ResultadoApertura {
         if (!instalada(context, navegador.paquete)) return ResultadoApertura.NO_INSTALADA
-        val destino = Uri.encode(direccion)
+        val esPunto = InterpreteOrdenes.sonCoordenadas(direccion)
+        val destino = if (esPunto) direccion.replace(" ", "") else Uri.encode(direccion)
         val uri = when (navegador) {
             Navegador.GOOGLE_MAPS -> Uri.parse("google.navigation:q=$destino")
-            Navegador.WAZE -> Uri.parse("https://waze.com/ul?q=$destino&navigate=yes")
+            Navegador.WAZE ->
+                if (esPunto) Uri.parse("https://waze.com/ul?ll=$destino&navigate=yes")
+                else Uri.parse("https://waze.com/ul?q=$destino&navigate=yes")
         }
         return lanzar(context, Intent(Intent.ACTION_VIEW, uri).setPackage(navegador.paquete))
     }

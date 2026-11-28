@@ -70,6 +70,10 @@ class AsistenteVoz(
     private val _estado = MutableStateFlow(EstadoAsistente())
     val estado: StateFlow<EstadoAsistente> = _estado.asStateFlow()
 
+    /** Lo último que entendió el detector de fondo: sirve para ver cómo escribe «waton» en este teléfono. */
+    private val _ultimoOido = MutableStateFlow("")
+    val ultimoOido: StateFlow<String> = _ultimoOido.asStateFlow()
+
     private var prefs = Preferencias()
     private var activo = false
     private var correoPendiente: Mensaje? = null
@@ -161,8 +165,10 @@ class AsistenteVoz(
     }
 
     private fun alFrase(texto: String) {
+        _ultimoOido.value = texto
         if (!activo) return
         val fase = _estado.value.fase
+        if (fase == FaseAsistente.ESCUCHANDO_ORDEN) return // El micrófono ya es de Google.
 
         if (fase == FaseAsistente.ESPERANDO_SI_NO) {
             when (InterpreteOrdenes.respuestaSiNo(texto)) {
@@ -304,31 +310,51 @@ class AsistenteVoz(
 
     // ---------- Escuchar una orden con Google ----------
 
-    private fun escucharOrden(contexto: Contexto) {
+    private fun escucharOrden(contexto: Contexto, intento: Int = 1) {
         if (!google.disponible()) {
             responder("Este teléfono no tiene reconocimiento de voz de Google. Di la orden junto con «Waton».", "")
             return
         }
-        detector.detener() // Google necesita el micrófono.
+        detector.detener() // Google necesita el micrófono…
         _estado.update { EstadoAsistente(fase = FaseAsistente.ESCUCHANDO_ORDEN) }
-        google.escuchar(
-            alNivel = { n -> _estado.update { it.copy(nivel = n) } },
-            alParcial = { t -> _estado.update { it.copy(transcripcion = t) } },
-            alTerminar = { texto ->
-                if (activo) detector.iniciar()
-                if (texto == null) {
-                    volverAEscuchar()
-                    return@escuchar
-                }
-                val orden = when (contexto) {
-                    Contexto.GENERAL -> InterpreteOrdenes.interpretar(InterpreteOrdenes.textoTrasActivacion(texto) ?: texto)
-                    Contexto.BUSCAR -> Orden.BuscarMusica(InterpreteOrdenes.consultaLibre(texto))
-                    Contexto.LLAMAR -> Orden.Llamar(InterpreteOrdenes.consultaLibre(texto))
-                    Contexto.NAVEGAR -> InterpreteOrdenes.interpretar("llevame a $texto")
-                }
-                ejecutar(orden, texto)
-            },
-        )
+        alcance.launch {
+            delay(ESPERA_MICROFONO_MS) // …y el detector tarda un momento en soltarlo.
+            if (_estado.value.fase != FaseAsistente.ESCUCHANDO_ORDEN) return@launch
+            google.escuchar(
+                alNivel = { n -> _estado.update { it.copy(nivel = n) } },
+                alParcial = { t -> _estado.update { it.copy(transcripcion = t) } },
+                alTerminar = { texto, error -> alTerminarOrden(contexto, intento, texto, error) },
+            )
+        }
+    }
+
+    private fun alTerminarOrden(contexto: Contexto, intento: Int, texto: String?, error: String?) {
+        if (texto == null) {
+            if (error == ReconocedorGoogle.OCUPADO && intento == 1) {
+                escucharOrden(contexto, intento = 2)
+                return
+            }
+            if (activo) detector.iniciar()
+            mostrarError(error ?: "No te escuché")
+            return
+        }
+        if (activo) detector.iniciar()
+        val orden = when (contexto) {
+            Contexto.GENERAL -> InterpreteOrdenes.interpretar(InterpreteOrdenes.textoTrasActivacion(texto) ?: texto)
+            Contexto.BUSCAR -> Orden.BuscarMusica(InterpreteOrdenes.consultaLibre(texto))
+            Contexto.LLAMAR -> Orden.Llamar(InterpreteOrdenes.consultaLibre(texto))
+            Contexto.NAVEGAR -> InterpreteOrdenes.interpretar("llevame a $texto")
+        }
+        ejecutar(orden, texto)
+    }
+
+    /** Muestra el problema en el panel un par de segundos (sin hablar encima de la música). */
+    private fun mostrarError(mensaje: String) {
+        _estado.update { EstadoAsistente(fase = FaseAsistente.RESPONDIENDO, respuesta = mensaje) }
+        alcance.launch {
+            delay(2_500)
+            if (_estado.value.fase == FaseAsistente.RESPONDIENDO && _estado.value.respuesta == mensaje) volverAEscuchar()
+        }
     }
 
     // ---------- Utilidades ----------
@@ -356,6 +382,7 @@ class AsistenteVoz(
 
     private companion object {
         const val ESPERA_SI_NO_MS = 8_000L
+        const val ESPERA_MICROFONO_MS = 450L
         val SALUDOS = listOf(
             "¡Hola, watonsito! ¿Qué necesitas?",
             "Aquí estoy, watonsito. Dime.",

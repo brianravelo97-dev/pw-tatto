@@ -35,6 +35,7 @@ import com.miauto.app.ui.componentes.LocalAvisos
 import com.miauto.app.ui.componentes.Tarjeta
 import com.miauto.app.ui.componentes.TituloTarjeta
 import com.miauto.app.ui.componentes.contenedor
+import com.miauto.app.ui.componentes.mostrarDireccion
 import com.miauto.app.ui.theme.Azul
 import com.miauto.app.ui.theme.Celeste
 import com.miauto.app.ui.theme.Verde
@@ -55,7 +56,7 @@ fun MapasScreen() {
                 titulo = "Casa",
                 icono = Icons.Rounded.Home,
                 colorIcono = Verde,
-                subtitulo = prefs.direccionCasa.ifBlank { "Sin configurar" },
+                subtitulo = mostrarDireccion(prefs.direccionCasa, "Sin configurar"),
                 onClick = { avisos.navegarA(context, prefs.navegador, prefs.direccionCasa, "Casa") },
             )
             Spacer(Modifier.height(10.dp))
@@ -63,7 +64,7 @@ fun MapasScreen() {
                 titulo = "Trabajo",
                 icono = Icons.Rounded.Work,
                 colorIcono = Azul,
-                subtitulo = prefs.direccionTrabajo.ifBlank { "Sin configurar" },
+                subtitulo = mostrarDireccion(prefs.direccionTrabajo, "Sin configurar"),
                 onClick = { avisos.navegarA(context, prefs.navegador, prefs.direccionTrabajo, "Trabajo") },
             )
             Spacer(Modifier.weight(1f))
