@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b1d33">
+<title>Videollamada con el Viejito Pascuero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --rojo:#c8102e; --rojo2:#9e0b23; --verde:#1f9d55; --oro:#f5c04a;
+  --noche:#0b1d33; --crema:#fff8ec; --tinta:#3b2414;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--noche);color:#fff;font-family:Nunito,system-ui,sans-serif;overflow:hidden}
+button{font-family:inherit;border:0;cursor:pointer}
+.pantalla{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center}
+.pantalla.activa{display:flex}
+
+/* ---------- Inicio (papás) ---------- */
+#inicio{background:radial-gradient(circle at 50% 0%,#1d3d6b 0%,var(--noche) 70%);padding:24px;text-align:center;gap:18px;overflow:auto}
+#inicio h1{font-size:clamp(28px,7vw,44px);line-height:1.1}
+#inicio h1 span{display:block;color:var(--oro);font-family:Caveat,cursive;font-size:1.3em}
+.pasos{background:rgba(255,255,255,.08);border-radius:20px;padding:16px 18px;text-align:left;max-width:440px;font-size:16px;line-height:1.5}
+.pasos li{margin-left:18px;margin-bottom:6px}
+.boton{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;padding:18px 28px;font-size:20px;font-weight:900;color:#fff}
+.boton.verde{background:var(--verde);box-shadow:0 8px 24px rgba(31,157,85,.45)}
+.boton.rojo{background:var(--rojo);box-shadow:0 8px 24px rgba(200,16,46,.45)}
+.boton.suave{background:rgba(255,255,255,.12);font-size:16px;padding:12px 20px}
+.aviso{color:#ffd27a;font-size:14px;max-width:440px}
+
+/* ---------- Llamada entrante ---------- */
+#entrante{background:linear-gradient(180deg,#123056,#071526);gap:14px;text-align:center}
+.avatar{width:200px;height:200px;border-radius:50%;background:radial-gradient(circle at 50% 60%,#2a5a8f,#14335a);overflow:hidden;position:relative;box-shadow:0 0 0 0 rgba(255,255,255,.4);animation:onda 1.6s infinite}
+.avatar svg{position:absolute;left:50%;top:6%;width:120%;transform:translateX(-50%)}
+@keyframes onda{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}100%{box-shadow:0 0 0 40px rgba(255,255,255,0)}}
+#entrante h2{font-size:34px}
+#entrante p{opacity:.8;font-size:18px}
+.botones-llamada{display:flex;gap:64px;margin-top:40px}
+.btn-circ{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;font-size:34px}
+.btn-circ.verde{background:#2ecc71;animation:salto 1s infinite}
+.btn-circ.rojo{background:#e74c3c}
+@keyframes salto{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.etq{font-size:14px;margin-top:8px;opacity:.85}
+
+/* ---------- Videollamada ---------- */
+#llamada{background:#000}
+.escena{position:absolute;inset:0;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 15% 100%,rgba(255,150,40,.55),transparent 45%),
+    repeating-linear-gradient(90deg,#6b3f22 0 60px,#5d361d 60px 64px),
+    #6b3f22}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+.ventana{position:absolute;top:9%;right:6%;width:28%;max-width:200px;aspect-ratio:3/4;border:10px solid #3e2412;border-radius:10px;background:linear-gradient(#0d2340,#28507f);overflow:hidden}
+.ventana::before,.ventana::after{content:"";position:absolute;background:#3e2412}
+.ventana::before{left:50%;top:0;bottom:0;width:8px;transform:translateX(-50%)}
+.ventana::after{top:50%;left:0;right:0;height:8px;transform:translateY(-50%)}
+.ventana canvas{position:absolute;inset:0;width:100%;height:100%}
+.guirnalda{position:absolute;top:4%;left:0;right:0;height:30px;display:flex;justify-content:space-around}
+.guirnalda i{width:12px;height:16px;border-radius:50%;animation:luz 1.4s infinite alternate}
+.guirnalda i:nth-child(4n+1){background:#ff4d4d}.guirnalda i:nth-child(4n+2){background:#ffd24d;animation-delay:.3s}
+.guirnalda i:nth-child(4n+3){background:#4dff88;animation-delay:.6s}.guirnalda i:nth-child(4n){background:#4dc3ff;animation-delay:.9s}
+@keyframes luz{from{opacity:.35;filter:none}to{opacity:1;filter:drop-shadow(0 0 6px currentColor)}}
+.deco{position:absolute;font-size:46px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.fuego{position:absolute;left:0;bottom:0;width:40%;height:30%;background:radial-gradient(ellipse at 30% 100%,rgba(255,170,60,.6),transparent 70%);animation:fuego 1.2s infinite alternate}
+@keyframes fuego{from{opacity:.6}to{opacity:1}}
+
+#santa{position:absolute;left:50%;bottom:0;height:100%;max-width:none;transform:translateX(-50%);transform-origin:50% 100%;animation:respira 4s ease-in-out infinite}
+@keyframes respira{0%,100%{transform:translateX(-50%) rotate(0)}50%{transform:translateX(-50%) rotate(.8deg) translateY(4px)}}
+#ojos{transform-box:fill-box;transform-origin:center;animation:parpadeo 4.5s infinite}
+@keyframes parpadeo{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+#brazo{transform-box:view-box;transform-origin:105px 395px;transition:transform .3s}
+#brazo.saluda{animation:saluda .5s ease-in-out 5 alternate}
+@keyframes saluda{from{transform:rotate(-6deg)}to{transform:rotate(14deg)}}
+
+.barra-sup{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 12px) 16px 24px;
+  background:linear-gradient(rgba(0,0,0,.55),transparent);display:flex;align-items:center;gap:10px;z-index:5}
+.barra-sup .nombre{font-weight:900;font-size:18px}
+.barra-sup .lugar{font-size:13px;opacity:.85}
+.punto-rec{width:10px;height:10px;border-radius:50%;background:#2ecc71;box-shadow:0 0 8px #2ecc71}
+.hd{margin-left:auto;font-size:11px;font-weight:900;border:1.5px solid #fff;border-radius:5px;padding:1px 5px;opacity:.85}
+.yo{position:absolute;top:calc(env(safe-area-inset-top) + 70px);right:14px;width:28vw;max-width:150px;aspect-ratio:3/4;border-radius:16px;overflow:hidden;
+  border:3px solid rgba(255,255,255,.85);box-shadow:0 8px 20px rgba(0,0,0,.5);background:#223;z-index:6}
+.yo video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.yo .sincam{position:absolute;inset:0;display:grid;place-items:center;font-size:40px}
+
+.subtitulo{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 112px);z-index:7;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.burbuja{max-width:640px;background:rgba(0,0,0,.62);backdrop-filter:blur(6px);border-radius:18px;padding:10px 16px;font-size:clamp(17px,4.4vw,22px);font-weight:800;text-align:center;line-height:1.3}
+.burbuja.nino{background:rgba(31,157,85,.85)}
+.escuchando{display:none;align-items:center;gap:10px;background:rgba(255,255,255,.92);color:#123;border-radius:999px;padding:8px 16px;font-weight:900;font-size:16px}
+.escuchando.visible{display:flex}
+.escuchando i{width:12px;height:12px;border-radius:50%;background:var(--rojo);animation:latido .8s infinite}
+@keyframes latido{50%{transform:scale(1.5);opacity:.6}}
+
+.controles{position:absolute;left:0;right:0;bottom:0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);display:flex;justify-content:center;gap:26px;z-index:8;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.ctrl{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);color:#fff}
+.ctrl.colgar{background:#e74c3c;width:74px;height:74px;font-size:30px}
+
+.escribir{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 112px);z-index:9;display:none;gap:8px;max-width:520px;margin:0 auto}
+.escribir.visible{display:flex}
+.escribir input{flex:1;border-radius:999px;border:0;padding:14px 18px;font-size:18px;font-family:inherit}
+.escribir button{border-radius:999px;padding:0 20px;background:var(--verde);color:#fff;font-weight:900;font-size:16px}
+
+/* Libro */
+.libro{position:absolute;z-index:6;left:50%;bottom:calc(env(safe-area-inset-bottom) + 178px);width:min(84vw,360px);transform:translate(-50%,60px) rotate(-3deg);
+  opacity:0;visibility:hidden;transition:transform .7s cubic-bezier(.2,1.2,.4,1),opacity .4s,visibility .4s;background:var(--crema);color:var(--tinta);border-radius:14px 6px 6px 14px;
+  box-shadow:0 18px 40px rgba(0,0,0,.55), inset 14px 0 0 #8b1b1b;padding:14px 16px 16px 30px;font-family:Caveat,cursive}
+.libro.visible{transform:translate(-50%,0) rotate(-3deg);opacity:1;visibility:visible}
+.libro h3{font-family:Caveat,cursive;font-size:22px;color:var(--rojo2);border-bottom:2px dashed #d9b98a;margin-bottom:6px}
+.libro .fila{font-size:21px;line-height:1.15;min-height:24px}
+.libro .fila b{font-weight:700;color:#7a4b28}
+.libro ul{list-style:none}
+.libro li{font-size:21px;line-height:1.15}
+.libro li::before{content:"🎁 "}
+.pluma{display:inline-block;animation:pluma .25s infinite alternate}
+@keyframes pluma{from{transform:translateY(0) rotate(-10deg)}to{transform:translateY(-3px) rotate(5deg)}}
+
+.conectando{position:absolute;inset:0;z-index:20;background:#071526;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:20px;font-weight:800;transition:opacity .6s}
+.conectando.oculto{opacity:0;pointer-events:none}
+.giro{width:56px;height:56px;border-radius:50%;border:6px solid rgba(255,255,255,.2);border-top-color:var(--oro);animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+/* Fin y libro de papás */
+#fin,#libroPapas{background:radial-gradient(circle at 50% 0%,#1d3d6b 0%,var(--noche) 70%);gap:16px;text-align:center;padding:24px}
+#fin h2{font-size:32px}
+#fin .grande{font-family:Caveat,cursive;font-size:44px;color:var(--oro)}
+#libroPapas{justify-content:flex-start;overflow:auto}
+.hoja{background:var(--crema);color:var(--tinta);border-radius:16px;padding:16px 18px;width:min(92vw,520px);text-align:left;font-family:Caveat,cursive;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.hoja h4{font-size:30px;color:var(--rojo2)}
+.hoja p,.hoja li{font-size:24px}
+.hoja small{font-family:Nunito,sans-serif;font-size:13px;color:#8a6a4a}
+
+@media (orientation:landscape){
+  .libro{left:auto;right:16px;bottom:auto;top:90px;width:min(40vw,340px);transform:translate(60px,0) rotate(3deg)}
+  .libro.visible{transform:translate(0,0) rotate(3deg)}
+  .yo{width:18vw}
+}
+</style>
+</head>
+<body>
+
+<!-- ====================== INICIO (para papás) ====================== -->
+<section id="inicio" class="pantalla activa">
+  <h1>🎅 Videollamada con el <span>Viejito Pascuero</span></h1>
+  <ol class="pasos">
+    <li>Abre esta página en <b>Chrome</b> y sube el volumen.</li>
+    <li>Toca <b>«Hacer sonar la llamada»</b> y entrégale el teléfono al niño.</li>
+    <li>El niño contesta, dice su nombre y le cuenta al Viejito Pascuero qué quiere para Navidad.</li>
+    <li>Al final, en <b>«Libro de los papás»</b> verás lo que pidió.</li>
+  </ol>
+  <p class="aviso" id="avisoVoz"></p>
+  <button class="boton verde" id="btnSonar">📞 Hacer sonar la llamada</button>
+  <button class="boton suave" id="btnLibro">📖 Libro de los papás</button>
+</section>
+
+<!-- ====================== LLAMADA ENTRANTE ====================== -->
+<section id="entrante" class="pantalla">
+  <div class="avatar" id="avatar"></div>
+  <h2>Viejito Pascuero</h2>
+  <p>Videollamada entrante… · Polo Norte 🎄</p>
+  <div class="botones-llamada">
+    <div><button class="btn-circ rojo" id="btnRechazar" aria-label="Rechazar">✖</button><div class="etq">Rechazar</div></div>
+    <div><button class="btn-circ verde" id="btnContestar" aria-label="Contestar">📹</button><div class="etq">Contestar</div></div>
+  </div>
+</section>
+
+<!-- ====================== VIDEOLLAMADA ====================== -->
+<section id="llamada" class="pantalla">
+  <div class="escena">
+    <div class="fuego"></div>
+    <div class="guirnalda"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ventana"><canvas id="nieve"></canvas></div>
+    <div class="deco" style="left:4%;bottom:6%;font-size:64px">🎄</div>
+    <div class="deco" style="left:20%;bottom:4%">🎁</div>
+    <div class="deco" style="right:5%;bottom:5%">🎁</div>
+    <div class="deco" style="left:6%;top:16%;font-size:38px">⭐</div>
+
+    <!-- El Viejito Pascuero (dibujo original) -->
+    <svg id="santa" viewBox="0 0 400 600" aria-label="Viejito Pascuero">
+      <!-- Cuerpo -->
+      <path d="M40,600 L40,480 C45,385 105,345 200,345 C295,345 355,385 360,480 L360,600 Z" fill="#c8102e"/>
+      <path d="M40,600 L40,480 C45,420 70,395 95,385 L110,600 Z" fill="#a50d26"/>
+      <rect x="40" y="520" width="320" height="34" fill="#2b1a10"/><rect x="180" y="518" width="40" height="38" rx="4" fill="#f5c04a"/>
+      <rect x="182" y="390" width="36" height="210" fill="#fff"/>
+      <circle cx="200" cy="420" r="5" fill="#222"/><circle cx="200" cy="455" r="5" fill="#222"/>
+      <!-- Brazo que saluda -->
+      <g id="brazo">
+        <path d="M95,400 C70,370 60,330 70,300 L100,296 C98,330 108,360 125,385 Z" fill="#c8102e"/>
+        <rect x="62" y="282" width="44" height="20" rx="10" fill="#fff"/>
+        <ellipse cx="84" cy="266" rx="24" ry="22" fill="#fff"/>
+        <ellipse cx="104" cy="272" rx="9" ry="12" fill="#fff"/>
+      </g>
+      <!-- Orejas y cara -->
+      <ellipse cx="122" cy="222" rx="14" ry="22" fill="#efb995"/>
+      <ellipse cx="278" cy="222" rx="14" ry="22" fill="#efb995"/>
+      <ellipse cx="200" cy="215" rx="78" ry="88" fill="#f6c9a8"/>
+      <circle cx="158" cy="245" r="18" fill="#ff7b7b" opacity=".45"/>
+      <circle cx="242" cy="245" r="18" fill="#ff7b7b" opacity=".45"/>
+      <!-- Barba -->
+      <path d="M116,222 C102,300 128,388 200,412 C272,388 298,300 284,222 C272,262 245,282 200,284 C155,282 128,262 116,222 Z" fill="#fff"/>
+      <g fill="#fff">
+        <circle cx="128" cy="290" r="22"/><circle cx="272" cy="290" r="22"/>
+        <circle cx="140" cy="335" r="24"/><circle cx="260" cy="335" r="24"/>
+        <circle cx="168" cy="372" r="24"/><circle cx="232" cy="372" r="24"/>
+        <circle cx="200" cy="392" r="24"/>
+      </g>
+      <path d="M150,300 C160,340 180,360 200,365 C220,360 240,340 250,300" fill="none" stroke="#ececec" stroke-width="3"/>
+      <!-- Boca (se mueve al hablar) -->
+      <ellipse id="boca" cx="200" cy="294" rx="17" ry="4" fill="#6e1f1f"/>
+      <!-- Bigote -->
+      <path d="M200,270 C186,254 152,256 140,280 C156,294 184,292 200,279 C216,292 244,294 260,280 C248,256 214,254 200,270 Z" fill="#fff" stroke="#e6e6e6" stroke-width="2"/>
+      <!-- Nariz -->
+      <ellipse cx="200" cy="246" rx="15" ry="13" fill="#f19c8f"/>
+      <!-- Ojos (parpadean) -->
+      <g id="ojos">
+        <ellipse cx="170" cy="214" rx="9" ry="11" fill="#3b2a20"/>
+        <ellipse cx="230" cy="214" rx="9" ry="11" fill="#3b2a20"/>
+        <circle cx="173" cy="210" r="3" fill="#fff"/><circle cx="233" cy="210" r="3" fill="#fff"/>
+      </g>
+      <!-- Lentes -->
+      <g fill="none" stroke="#c9a227" stroke-width="3">
+        <circle cx="170" cy="214" r="21"/><circle cx="230" cy="214" r="21"/>
+        <path d="M191,212 Q200,206 209,212"/>
+      </g>
+      <!-- Cejas -->
+      <g stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none">
+        <path id="ceja1" d="M150,186 Q168,174 188,184"/>
+        <path id="ceja2" d="M212,184 Q232,174 250,186"/>
+      </g>
+      <!-- Gorro -->
+      <path d="M120,150 C124,82 170,44 228,44 C284,44 314,102 320,168 L300,172 C292,126 272,100 256,96 C264,118 276,134 282,150 Z" fill="#c8102e"/>
+      <path d="M256,96 C268,112 290,140 300,172 L320,168 C316,130 300,96 280,74 Z" fill="#a50d26"/>
+      <rect x="110" y="134" width="180" height="42" rx="21" fill="#fff"/>
+      <circle cx="318" cy="178" r="22" fill="#fff"/>
+    </svg>
+  </div>
+
+  <div class="barra-sup">
+    <div class="punto-rec"></div>
+    <div>
+      <div class="nombre">Viejito Pascuero</div>
+      <div class="lugar">Polo Norte · <span id="reloj">00:00</span></div>
+    </div>
+    <div class="hd">HD</div>
+  </div>
+
+  <div class="yo"><video id="camara" autoplay playsinline muted></video><div class="sincam" id="sinCam">🙂</div></div>
+
+  <div class="libro" id="libro">
+    <h3>📖 Libro del Viejito Pascuero</h3>
+    <div class="fila"><b>Nombre:</b> <span id="lNombre"></span></div>
+    <div class="fila"><b>Se ha portado:</b> <span id="lPortado"></span></div>
+    <div class="fila"><b>Pidió:</b></div>
+    <ul id="lRegalos"></ul>
+  </div>
+
+  <div class="subtitulo">
+    <div class="burbuja" id="burbuja" style="display:none"></div>
+    <div class="burbuja nino" id="burbujaNino" style="display:none"></div>
+    <div class="escuchando" id="escuchando"><i></i>Te estoy escuchando…</div>
+  </div>
+
+  <form class="escribir" id="formEscribir" autocomplete="off">
+    <input id="txtEscribir" placeholder="Escribe aquí tu respuesta">
+    <button type="submit">Enviar</button>
+  </form>
+
+  <div class="controles">
+    <button class="ctrl" id="btnTeclado" aria-label="Escribir">⌨️</button>
+    <button class="ctrl colgar" id="btnColgar" aria-label="Colgar">📞</button>
+    <button class="ctrl" id="btnCamara" aria-label="Apagar cámara">📷</button>
+  </div>
+
+  <div class="conectando" id="conectando"><div class="giro"></div>Conectando con el Polo Norte…</div>
+</section>
+
+<!-- ====================== FIN ====================== -->
+<section id="fin" class="pantalla">
+  <h2>Llamada finalizada</h2>
+  <p id="duracion"></p>
+  <div class="grande" id="despedidaFin">¡Feliz Navidad!</div>
+  <button class="boton verde" id="btnOtra">📞 Volver a llamar</button>
+  <button class="boton suave" id="btnLibro2">📖 Libro de los papás</button>
+</section>
+
+<!-- ====================== LIBRO DE LOS PAPÁS ====================== -->
+<section id="libroPapas" class="pantalla">
+  <h2>📖 Libro de los papás</h2>
+  <div id="listaLibro" style="display:flex;flex-direction:column;gap:14px;align-items:center"></div>
+  <button class="boton suave" id="btnVolver">← Volver</button>
+  <button class="boton suave" id="btnBorrar" style="opacity:.7">🗑️ Borrar todo</button>
+</section>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ---------- Pantallas ----------
+function mostrar(id) {
+  document.querySelectorAll(".pantalla").forEach((p) => p.classList.toggle("activa", p.id === id));
+}
+
+// ---------- Voz del Viejito Pascuero (síntesis de voz del teléfono) ----------
+let vozElegida = null;
+function elegirVoz() {
+  const voces = speechSynthesis.getVoices().filter((v) => /^es/i.test(v.lang));
+  const masculina = /jorge|diego|carlos|enrique|pablo|juan|alvaro|raul|male|hombre|mateo|tomas/i;
+  vozElegida =
+    voces.find((v) => masculina.test(v.name) && /CL|419|MX|US/i.test(v.lang)) ||
+    voces.find((v) => masculina.test(v.name)) ||
+    voces.find((v) => /CL/i.test(v.lang)) ||
+    voces.find((v) => /419|MX|US|AR|CO/i.test(v.lang)) ||
+    voces[0] || null;
+}
+if ("speechSynthesis" in window) {
+  elegirVoz();
+  speechSynthesis.onvoiceschanged = elegirVoz;
+}
+
+let hablando = false;
+let cancelado = false;
+
+function hablarFrase(texto) {
+  return new Promise((resolver) => {
+    if (!("speechSynthesis" in window)) return pausa(Math.max(1500, texto.length * 70)).then(resolver);
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = vozElegida ? vozElegida.lang : "es-CL";
+    if (vozElegida) u.voice = vozElegida;
+    u.pitch = 0.65;   // voz grave de abuelito
+    u.rate = 0.9;
+    let listo = false;
+    const fin = () => { if (!listo) { listo = true; hablando = false; resolver(); } };
+    u.onstart = () => { hablando = true; };
+    u.onend = fin;
+    u.onerror = fin;
+    u.onboundary = () => { aperturaExtra = 1; };
+    // Seguridad: algunos teléfonos no avisan cuando terminan.
+    setTimeout(fin, 2500 + texto.length * 110);
+    hablando = true;
+    speechSynthesis.speak(u);
+  });
+}
+
+async function decir(texto) {
+  if (cancelado) throw new Error("colgado");
+  const burbuja = $("burbuja");
+  burbuja.textContent = texto;
+  burbuja.style.display = "block";
+  // Frases cortas: Chrome corta los textos muy largos.
+  const frases = texto.split(/(?<=[.!?…])\s+/);
+  for (const f of frases) {
+    if (cancelado) throw new Error("colgado");
+    await hablarFrase(f);
+  }
+  await pausa(250);
+}
+
+// Boca animada mientras habla
+let aperturaExtra = 0;
+let apertura = 4;
+(function animarBoca() {
+  const objetivo = hablando ? 6 + Math.random() * 12 + aperturaExtra * 6 : 4;
+  aperturaExtra *= 0.8;
+  apertura += (objetivo - apertura) * 0.35;
+  const boca = $("boca");
+  if (boca) boca.setAttribute("ry", apertura.toFixed(1));
+  requestAnimationFrame(animarBoca);
+})();
+
+function saludarConLaMano() {
+  const b = $("brazo");
+  b.classList.remove("saluda");
+  void b.getBoundingClientRect();
+  b.classList.add("saluda");
+}
+
+// ---------- Escuchar al niño (reconocimiento de voz) ----------
+const Reconocimiento = window.SpeechRecognition || window.webkitSpeechRecognition;
+let reconocedor = null;
+let resolverRespuesta = null;
+
+function esperarRespuesta(ms = 9000) {
+  return new Promise((resolver) => {
+    let terminado = false;
+    const fin = (texto) => {
+      if (terminado) return;
+      terminado = true;
+      resolverRespuesta = null;
+      $("escuchando").classList.remove("visible");
+      try { reconocedor && reconocedor.abort(); } catch (e) {}
+      resolver((texto || "").trim());
+    };
+    resolverRespuesta = fin; // el campo de texto también puede responder
+    if (cancelado) return fin("");
+    if (!Reconocimiento) {
+      $("formEscribir").classList.add("visible");
+      $("txtEscribir").focus();
+      return; // espera lo que escriban
+    }
+    const r = new Reconocimiento();
+    reconocedor = r;
+    r.lang = "es-CL";
+    r.interimResults = true;
+    r.maxAlternatives = 1;
+    r.continuous = false;
+    let ultimo = "";
+    r.onresult = (e) => {
+      let texto = "";
+      let final = false;
+      for (let i = 0; i < e.results.length; i++) {
+        texto += e.results[i][0].transcript;
+        if (e.results[i].isFinal) final = true;
+      }
+      ultimo = texto;
+      mostrarNino(texto);
+      if (final) fin(texto);
+    };
+    r.onerror = () => {};
+    r.onend = () => fin(ultimo);
+    $("escuchando").classList.add("visible");
+    try { r.start(); } catch (e) { fin(""); }
+    setTimeout(() => fin(ultimo), ms);
+  });
+}
+
+function mostrarNino(texto) {
+  const b = $("burbujaNino");
+  b.textContent = texto ? "🗣️ " + texto : "";
+  b.style.display = texto ? "block" : "none";
+}
+
+$("formEscribir").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = $("txtEscribir").value.trim();
+  if (!v) return;
+  $("txtEscribir").value = "";
+  mostrarNino(v);
+  if (resolverRespuesta) resolverRespuesta(v);
+});
+$("btnTeclado").addEventListener("click", () => {
+  const f = $("formEscribir");
+  f.classList.toggle("visible");
+  if (f.classList.contains("visible")) $("txtEscribir").focus();
+});
+
+// ---------- Entender las respuestas ----------
+function capitalizar(s) {
+  return s.replace(/\S+/g, (p) => p.charAt(0).toLocaleUpperCase("es") + p.slice(1));
+}
+function extraerNombre(t) {
+  let s = t.toLowerCase().replace(/[.,!¡¿?]/g, " ").replace(/\s+/g, " ").trim();
+  const m = s.match(/(?:me llamo|mi nombre es|yo soy|soy la|soy el|soy)\s+(.+)/);
+  if (m) s = m[1];
+  s = s.replace(/^(hola|holi|yo|el|la|es|me|mi)\s+/g, "");
+  const relleno = /^(y|que|pues|bueno|este|eh|ah|viejito|pascuero|hola)$/;
+  const palabras = s.split(" ").filter((p) => p.length > 1 && !relleno.test(p));
+  if (!palabras.length) return "";
+  return capitalizar(palabras.slice(0, palabras.length <= 2 ? 2 : 1).join(" "));
+}
+function extraerRegalo(t) {
+  let s = t.replace(/[¡!¿?.]/g, "").trim();
+  s = s.replace(/^(viejito( pascuero)?|pascuero|bueno|eh|este)[, ]+/i, "");
+  s = s.replace(/^(yo\s+)?(quiero|quisiera|me gustar[ií]a|me encantar[ií]a|deseo|pido|te pido|quiero que me traigas|me traes)\s+/i, "");
+  s = s.replace(/^(que me (traigas|regales|des|traiga|regale))\s+/i, "");
+  s = s.replace(/^(tener|recibir)\s+/i, "");
+  return s.trim();
+}
+const RE_NO = /^(no|nop|nada|eso es todo|eso no m[aá]s|eso nom[aá]s|nada m[aá]s|ya est[aá]|listo|eso|no gracias|ninguna|ninguno)\b/i;
+const RE_MAL = /\b(no|mal|m[aá]s o menos|a veces|un poco|poquito|regular)\b/i;
+const RE_BIEN = /\b(s[ií]|bien|mucho|siempre|claro|obvio|demasiado|buen[oa])\b/i;
+
+// ---------- El libro ----------
+async function escribir(el, texto) {
+  el.textContent = "";
+  const pluma = document.createElement("span");
+  pluma.className = "pluma";
+  pluma.textContent = "✒️";
+  const nodo = document.createTextNode("");
+  el.append(nodo, pluma);
+  for (const c of texto) {
+    nodo.textContent += c;
+    await pausa(55);
+  }
+  await pausa(200);
+  pluma.remove();
+}
+
+// ---------- Cámara ----------
+let flujo = null;
+async function encenderCamara() {
+  try {
+    flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+    $("camara").srcObject = flujo;
+    $("sinCam").style.display = "none";
+  } catch (e) {
+    $("sinCam").style.display = "grid";
+  }
+}
+function apagarCamara() {
+  if (flujo) flujo.getTracks().forEach((t) => t.stop());
+  flujo = null;
+}
+$("btnCamara").addEventListener("click", () => {
+  if (flujo) { apagarCamara(); $("sinCam").style.display = "grid"; $("btnCamara").textContent = "🚫"; }
+  else { encenderCamara(); $("btnCamara").textContent = "📷"; }
+});
+
+// ---------- Sonidos (sin archivos) ----------
+let audio = null;
+function ctxAudio() {
+  if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+  if (audio.state === "suspended") audio.resume();
+  return audio;
+}
+function tono(frec, ini, dur, vol = 0.15, tipo = "sine") {
+  const a = ctxAudio();
+  const o = a.createOscillator();
+  const g = a.createGain();
+  o.type = tipo; o.frequency.value = frec;
+  g.gain.setValueAtTime(0, a.currentTime + ini);
+  g.gain.linearRampToValueAtTime(vol, a.currentTime + ini + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + ini + dur);
+  o.connect(g).connect(a.destination);
+  o.start(a.currentTime + ini); o.stop(a.currentTime + ini + dur + 0.05);
+}
+function cascabeles(ini = 0) {
+  for (let i = 0; i < 10; i++) tono(2400 + Math.random() * 1600, ini + i * 0.09 + Math.random() * 0.03, 0.25, 0.05, "triangle");
+}
+let timbre = null;
+function sonarTimbre() {
+  const un = () => {
+    // melodía de llamada con cascabeles
+    [659, 784, 880, 784].forEach((f, i) => tono(f, i * 0.18, 0.3, 0.14, "triangle"));
+    cascabeles(0.8);
+  };
+  un();
+  timbre = setInterval(un, 2200);
+  if (navigator.vibrate) navigator.vibrate([400, 200, 400, 1200, 400, 200, 400]);
+}
+function pararTimbre() {
+  clearInterval(timbre); timbre = null;
+  if (navigator.vibrate) navigator.vibrate(0);
+}
+
+// ---------- Nieve en la ventana ----------
+(function nieve() {
+  const c = $("nieve");
+  const g = c.getContext("2d");
+  const copos = Array.from({ length: 50 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.5, v: 0.002 + Math.random() * 0.004 }));
+  function paso() {
+    c.width = c.clientWidth; c.height = c.clientHeight;
+    g.fillStyle = "rgba(255,255,255,.9)";
+    for (const p of copos) {
+      p.y += p.v; p.x += Math.sin(p.y * 10) * 0.001;
+      if (p.y > 1) { p.y = -0.05; p.x = Math.random(); }
+      g.beginPath(); g.arc(p.x * c.width, p.y * c.height, p.r, 0, 7); g.fill();
+    }
+    requestAnimationFrame(paso);
+  }
+  paso();
+})();
+
+// ---------- Reloj de la llamada ----------
+let inicioLlamada = 0, relojId = null;
+function iniciarReloj() {
+  inicioLlamada = Date.now();
+  relojId = setInterval(() => { $("reloj").textContent = duracionTexto(); }, 500);
+}
+function duracionTexto() {
+  const s = Math.floor((Date.now() - inicioLlamada) / 1000);
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+
+// ---------- Guardar en el libro de los papás ----------
+function leerLibro() {
+  try { return JSON.parse(localStorage.getItem("libroPascuero") || "[]"); } catch (e) { return []; }
+}
+function guardarEnLibro(entrada) {
+  try {
+    const l = leerLibro(); l.unshift(entrada);
+    localStorage.setItem("libroPascuero", JSON.stringify(l.slice(0, 50)));
+  } catch (e) {}
+}
+function mostrarLibroPapas() {
+  const cont = $("listaLibro");
+  cont.textContent = "";
+  const l = leerLibro();
+  if (!l.length) {
+    const p = document.createElement("p");
+    p.textContent = "Aún no hay llamadas. Cuando un niño hable con el Viejito Pascuero, aquí aparecerá lo que pidió.";
+    cont.append(p);
+  }
+  for (const e of l) {
+    const h = document.createElement("div"); h.className = "hoja";
+    const t = document.createElement("h4"); t.textContent = "🎅 " + e.nombre;
+    const p = document.createElement("p"); p.textContent = "Se ha portado: " + e.portado;
+    const ul = document.createElement("ul");
+    (e.regalos.length ? e.regalos : ["(no pidió nada)"]).forEach((r) => { const li = document.createElement("li"); li.textContent = "🎁 " + r; ul.append(li); });
+    const s = document.createElement("small"); s.textContent = new Date(e.fecha).toLocaleString("es-CL");
+    h.append(t, p, ul, s); cont.append(h);
+  }
+  mostrar("libroPapas");
+}
+
+// ---------- La conversación ----------
+let datos = null;
+
+async function conversacion() {
+  datos = { nombre: "", portado: "", regalos: [], fecha: Date.now() };
+  $("lNombre").textContent = ""; $("lPortado").textContent = ""; $("lRegalos").textContent = "";
+  $("libro").classList.remove("visible");
+
+  await pausa(600);
+  saludarConLaMano();
+  await decir("¡Jo, jo, jo! ¡Hola, hola! ¡Qué alegría verte! Soy el Viejito Pascuero y te estoy llamando desde el Polo Norte.");
+
+  // 1. Nombre
+  let nombre = "";
+  const preguntasNombre = [
+    "¿Cómo te llamas?",
+    "Uy, no te escuché bien. Mis orejas ya están viejitas. Dime tu nombre fuerte y claro.",
+    "Acércate un poquito al teléfono y dime otra vez cómo te llamas.",
+  ];
+  for (const p of preguntasNombre) {
+    await decir(p);
+    nombre = extraerNombre(await esperarRespuesta());
+    if (nombre) break;
+  }
+  if (!nombre) nombre = "amiguito";
+  datos.nombre = nombre;
+  mostrarNino("");
+  $("libro").classList.add("visible");
+  await Promise.all([
+    decir(`¡${nombre}! ¡Qué nombre más lindo! Déjame buscarte en mi libro… ¡Aquí estás!`),
+    escribir($("lNombre"), nombre),
+  ]);
+
+  // 2. ¿Se ha portado bien?
+  await decir(`Dime, ${nombre}, ¿te has portado bien este año?`);
+  const resp = await esperarRespuesta();
+  mostrarNino("");
+  if (RE_BIEN.test(resp) && !/\bno\b/i.test(resp)) {
+    datos.portado = "muy bien ⭐⭐⭐";
+    await Promise.all([decir("¡Qué bueno! Mis duendes me contaron que te has portado muy bien. ¡Estoy muy orgulloso!"), escribir($("lPortado"), datos.portado)]);
+  } else if (RE_MAL.test(resp)) {
+    datos.portado = "puede mejorar ⭐";
+    await Promise.all([decir("Mmm… gracias por decirme la verdad. Todavía quedan días para portarse mejor antes de Navidad."), escribir($("lPortado"), datos.portado)]);
+  } else {
+    datos.portado = "lo revisarán los duendes 🔍";
+    await Promise.all([decir("Mmm… eso lo voy a revisar con mis duendes. Ellos lo ven todo."), escribir($("lPortado"), datos.portado)]);
+  }
+
+  // 3. Regalos (hasta 3)
+  const confirmaciones = ["¡anotado en mi libro!", "¡muy buena idea! Ya lo escribí.", "¡lo anoté con mi pluma mágica!"];
+  for (let i = 0; i < 3; i++) {
+    await decir(i === 0 ? `Ahora cuéntame, ${nombre}, ¿qué te gustaría que te traiga para Navidad?` : "¿Quieres pedirme algo más?");
+    let r = await esperarRespuesta(11000);
+    if (i > 0 && (RE_NO.test(r) || !r)) { mostrarNino(""); break; }
+    let regalo = extraerRegalo(r);
+    if (!regalo) {
+      await decir("No te escuché bien. ¿Me lo repites?");
+      r = await esperarRespuesta(11000);
+      regalo = extraerRegalo(r);
+      if (!regalo) { mostrarNino(""); if (i === 0) continue; break; }
+    }
+    mostrarNino("");
+    datos.regalos.push(regalo);
+    const li = document.createElement("li");
+    $("lRegalos").append(li);
+    await Promise.all([decir(`${regalo.charAt(0).toLocaleUpperCase("es") + regalo.slice(1)}… ${confirmaciones[i]}`), escribir(li, regalo)]);
+  }
+
+  // 4. Despedida
+  if (datos.regalos.length) {
+    await decir(`Muy bien, ${nombre}. Lo anoté todo en mi libro. Según cómo te portes hasta Navidad, veré si te lo puedo llevar.`);
+  } else {
+    await decir(`Bueno, ${nombre}, si se te ocurre algo, escríbeme una cartita. Según cómo te portes hasta Navidad, veré qué sorpresa te puedo llevar.`);
+  }
+  await decir("Pórtate muy bien, obedece a tus papás y acuéstate temprano, que los duendes andan mirando.");
+  saludarConLaMano();
+  cascabeles();
+  await decir(`¡Jo, jo, jo! ¡Feliz Navidad, ${nombre}! ¡Chao, chao!`);
+  await pausa(800);
+  terminar(true);
+}
+
+function terminar(completa) {
+  if (datos && completa) guardarEnLibro(datos);
+  else if (datos && datos.nombre && datos.nombre !== "amiguito") guardarEnLibro(datos);
+  cancelado = true;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  try { reconocedor && reconocedor.abort(); } catch (e) {}
+  if (resolverRespuesta) resolverRespuesta("");
+  apagarCamara();
+  clearInterval(relojId);
+  $("duracion").textContent = "Duración: " + duracionTexto();
+  $("despedidaFin").textContent = datos && datos.nombre && datos.nombre !== "amiguito" ? `¡Feliz Navidad, ${datos.nombre}! 🎄` : "¡Feliz Navidad! 🎄";
+  $("formEscribir").classList.remove("visible");
+  mostrar("fin");
+  datos = null;
+}
+
+// ---------- Botones ----------
+$("avatar").append($("santa").cloneNode(true));
+$("avatar").querySelector("svg").removeAttribute("id");
+if (!Reconocimiento) {
+  $("avisoVoz").textContent = "⚠️ Este navegador no reconoce la voz. Funciona mejor en Chrome (Android). Igual puedes responder escribiendo.";
+}
+if (!window.isSecureContext) {
+  $("avisoVoz").textContent += " ⚠️ Para usar la cámara y el micrófono, la página debe abrirse desde una dirección https://.";
+}
+
+$("btnSonar").addEventListener("click", () => {
+  ctxAudio();
+  // «Despierta» la voz del teléfono con un toque del usuario.
+  try { speechSynthesis.speak(new SpeechSynthesisUtterance(" ")); } catch (e) {}
+  mostrar("entrante");
+  sonarTimbre();
+});
+$("btnRechazar").addEventListener("click", () => { pararTimbre(); mostrar("inicio"); });
+$("btnContestar").addEventListener("click", async () => {
+  pararTimbre();
+  cancelado = false;
+  mostrar("llamada");
+  $("conectando").classList.remove("oculto");
+  encenderCamara();           // se pide en el mismo toque (requisito del navegador)
+  try { speechSynthesis.cancel(); } catch (e) {}
+  await pausa(1800);
+  $("conectando").classList.add("oculto");
+  iniciarReloj();
+  conversacion().catch(() => {});
+});
+$("btnColgar").addEventListener("click", () => terminar(false));
+$("btnOtra").addEventListener("click", () => { mostrar("inicio"); });
+$("btnLibro").addEventListener("click", mostrarLibroPapas);
+$("btnLibro2").addEventListener("click", mostrarLibroPapas);
+$("btnVolver").addEventListener("click", () => mostrar("inicio"));
+$("btnBorrar").addEventListener("click", () => {
+  if (confirm("¿Borrar todo lo que pidieron los niños?")) { try { localStorage.removeItem("libroPascuero"); } catch (e) {} mostrarLibroPapas(); }
+});
+</script>
+</body>
+</html>
